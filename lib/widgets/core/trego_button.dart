@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'trego_text_link.dart' show contrastRatio;
+import '../../shared/theme/contrast.dart';
 import '../../shared/theme/context_tokens.dart';
 import '../../shared/theme/trego_tokens.dart';
 
@@ -120,7 +120,6 @@ class TregoButton extends StatelessWidget {
     }
   }
 }
-
 
 class _ButtonColors {
   final Color bg;

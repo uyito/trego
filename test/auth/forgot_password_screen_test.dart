@@ -199,7 +199,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Check your email'), findsOneWidget);
       await expectGuidelines(tester);
-      expect(tester.getSemantics(find.text('Check your email')).flagsCollection.isHeader, isTrue);
+      final header = tester.getSemantics(find.text('Check your email'));
+      expect(header.flagsCollection.isHeader, isTrue);
+      expect(header.label, 'Check your email');
+      final body = tester.getSemantics(find.textContaining('If an account exists'));
+      expect(body.flagsCollection.isLiveRegion, isTrue);
+      expect(body.flagsCollection.isHeader, isFalse);
       handle.dispose();
     });
   }

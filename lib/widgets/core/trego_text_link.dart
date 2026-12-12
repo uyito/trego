@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../shared/theme/context_tokens.dart';
+import '../../shared/theme/contrast.dart';
 import '../../shared/theme/trego_tokens.dart';
 
 /// An inline text action ("Forgot password?", "Sign Up").
@@ -45,11 +46,4 @@ class TregoTextLink extends StatelessWidget {
       ),
     );
   }
-}
-
-/// WCAG contrast ratio between two colors.
-double contrastRatio(Color a, Color b) {
-  final la = a.computeLuminance(), lb = b.computeLuminance();
-  final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
-  return (hi + 0.05) / (lo + 0.05);
 }

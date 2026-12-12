@@ -1,7 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
 import 'package:trego/auth/auth_form.dart';
 import 'package:trego/auth/auth_service.dart';
 import '../shared/theme/context_tokens.dart';
@@ -94,14 +92,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         _error = error;
       }
     });
-    // Android reads the live regions below; iOS and web don't announce a
-    // region that appears already filled, so announce there instead.
-    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) return;
-    SemanticsService.sendAnnouncement(
-      View.of(context),
-      error ?? 'Check your email. If an account exists for $email, we\'ve sent a reset link.',
-      Directionality.of(context),
-    );
   }
 
   @override
@@ -179,23 +169,21 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         ),
         const SizedBox(height: Space.xl),
         Semantics(
+          header: true,
           container: true,
+          child: Text('Check your email', style: context.typo.display, textAlign: TextAlign.center),
+        ),
+        const SizedBox(height: Space.sm),
+        // The live region is the sentence that matters, so screen readers
+        // announce it when the confirmation appears (Android, iOS and web).
+        Semantics(
           liveRegion: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: Text('Check your email', style: context.typo.display, textAlign: TextAlign.center),
-              ),
-              const SizedBox(height: Space.sm),
-              Text(
-                'If an account exists for $_sentTo, we\'ve sent a link to reset the password. '
-                'It can take a few minutes, and it may land in spam.',
-                style: context.typo.body.copyWith(color: tokens.inkMuted),
-                textAlign: TextAlign.center,
-              ),
-            ],
+          container: true,
+          child: Text(
+            'If an account exists for $_sentTo, we\'ve sent a link to reset the password. '
+            'It can take a few minutes, and it may land in spam.',
+            style: context.typo.body.copyWith(color: tokens.inkMuted),
+            textAlign: TextAlign.center,
           ),
         ),
         const SizedBox(height: Space.xxl),
