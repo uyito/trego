@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trego/auth/auth_form.dart';
 import 'package:trego/auth/auth_service.dart';
 import 'package:trego/auth/forgot_password_screen.dart';
 import 'package:trego/auth/register_screen.dart';
@@ -7,6 +8,7 @@ import '../shared/theme/context_tokens.dart';
 import '../shared/theme/trego_tokens.dart';
 import '../widgets/core/trego_button.dart';
 import '../widgets/core/trego_scaffold.dart';
+import '../widgets/core/trego_text_link.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, this.sendPasswordReset});
@@ -74,22 +76,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextFormField(
                   controller: _emailController,
                   style: context.typo.body,
-                  decoration: _inputDecoration(
+                  decoration: authInputDecoration(
                     context,
                     label: 'Email',
                     hint: 'Enter your email',
                     icon: Icons.email_outlined,
                   ),
                   keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
-                    }
-                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-                      return 'Please enter a valid email';
-                    }
-                    return null;
-                  },
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  autofillHints: const [AutofillHints.email],
+                  validator: validateEmail,
                 ),
                 const SizedBox(height: Space.lg),
 
@@ -97,7 +94,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextFormField(
                   controller: _passwordController,
                   style: context.typo.body,
-                  decoration: _inputDecoration(
+                  decoration: authInputDecoration(
                     context,
                     label: 'Password',
                     hint: 'Enter your password',
@@ -127,16 +124,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 Align(
                   alignment: Alignment.centerRight,
-                  child: TextButton(
+                  child: TregoTextLink(
+                    label: 'Forgot password?',
                     onPressed: _isLoading ? null : _openForgotPassword,
-                    style: TextButton.styleFrom(
-                      foregroundColor: tokens.brand,
-                      minimumSize: const Size(48, 48),
-                    ),
-                    child: Text(
-                      'Forgot password?',
-                      style: context.typo.body.copyWith(color: tokens.brand),
-                    ),
                   ),
                 ),
                 const SizedBox(height: Space.lg),
@@ -180,7 +170,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       'Don\'t have an account? ',
                       style: context.typo.body.copyWith(color: tokens.inkMuted),
                     ),
-                    TextButton(
+                    TregoTextLink(
+                      label: 'Sign Up',
+                      bold: true,
                       onPressed: () {
                         Navigator.push(
                           context,
@@ -189,16 +181,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         );
                       },
-                      style: TextButton.styleFrom(
-                        foregroundColor: tokens.brand,
-                      ),
-                      child: Text(
-                        'Sign Up',
-                        style: context.typo.body.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: tokens.brand,
-                        ),
-                      ),
                     ),
                   ],
                 ),
@@ -208,36 +190,6 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  InputDecoration _inputDecoration(
-    BuildContext context, {
-    required String label,
-    required String hint,
-    required IconData icon,
-    Widget? suffixIcon,
-  }) {
-    final tokens = context.tokens;
-    OutlineInputBorder border(Color color) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.button),
-          borderSide: BorderSide(color: color),
-        );
-    return InputDecoration(
-      labelText: label,
-      hintText: hint,
-      labelStyle: context.typo.body.copyWith(color: tokens.inkMuted),
-      hintStyle: context.typo.body.copyWith(color: tokens.inkFaint),
-      prefixIcon: Icon(icon, color: tokens.inkMuted),
-      suffixIcon: suffixIcon,
-      filled: true,
-      fillColor: tokens.surface,
-      border: border(tokens.border),
-      enabledBorder: border(tokens.border),
-      focusedBorder: border(tokens.brand),
-      errorBorder: border(tokens.danger),
-      focusedErrorBorder: border(tokens.danger),
-      errorStyle: context.typo.bodySmall.copyWith(color: tokens.danger),
     );
   }
 
@@ -259,7 +211,8 @@ class _LoginScreenState extends State<LoginScreen> {
       MaterialPageRoute(
         builder: (context) => ForgotPasswordScreen(
           initialEmail: _emailController.text,
-          sendReset: widget.sendPasswordReset,
+          sendReset: widget.sendPasswordReset ??
+              (email) => _authService.resetPassword(email),
         ),
       ),
     );

@@ -48,10 +48,28 @@ void main() {
       await tester.pumpWidget(testApp(LoginScreen(sendPasswordReset: (_) async {})));
       await tester.pump();
       await tester.enterText(find.widgetWithText(TextFormField, 'Email'), 'ada@example.com');
+      await tester.enterText(find.widgetWithText(TextFormField, 'Password'), 'secret123');
       await tester.tap(find.text('Forgot password?'));
       await tester.pumpAndSettle();
       expect(find.byType(ForgotPasswordScreen), findsOneWidget);
-      expect(find.text('ada@example.com'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(ForgotPasswordScreen), matching: find.text('ada@example.com')),
+        findsOneWidget,
+      );
+
+      // Change the email on the reset screen; coming back fills it in on sign-in.
+      await tester.enterText(
+        find.descendant(of: find.byType(ForgotPasswordScreen), matching: find.byType(TextFormField)),
+        'grace@example.com',
+      );
+      await tester.tap(find.text('Send reset link'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Back to sign in'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ForgotPasswordScreen), findsNothing);
+      final fields = tester.widgetList<TextFormField>(find.byType(TextFormField)).toList();
+      expect(fields[0].controller!.text, 'grace@example.com');
+      expect(fields[1].controller!.text, isEmpty);
     } finally {
       FlutterError.onError = previousOnError;
     }
