@@ -13,7 +13,8 @@ Future<bool> _defaultOpener(Uri url) => launchUrl(
       url,
       // Same tab on web: a new tab opened after an await is blocked by
       // Safari's popup blocker. Stripe sends the buyer back afterwards.
-      mode: kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication,
+      mode:
+          kIsWeb ? LaunchMode.platformDefault : LaunchMode.externalApplication,
       webOnlyWindowName: kIsWeb ? '_self' : null,
     );
 
@@ -110,7 +111,8 @@ class BillingProvider extends ChangeNotifier {
     final url = await _api.startCheckout(plan, clubId: clubId);
     final opened = await _open(url);
     if (!opened) {
-      throw const BillingException(0, 'OPEN_FAILED', "Couldn't open the payment page");
+      throw const BillingException(
+          0, 'OPEN_FAILED', "Couldn't open the payment page");
     }
     _pending = PendingPurchase(plan, clubId);
     _startPolling();
@@ -123,7 +125,8 @@ class BillingProvider extends ChangeNotifier {
     final url = await _api.portal(clubId: clubId);
     final opened = await _open(url);
     if (!opened) {
-      throw const BillingException(0, 'OPEN_FAILED', "Couldn't open the billing page");
+      throw const BillingException(
+          0, 'OPEN_FAILED', "Couldn't open the billing page");
     }
   }
 
@@ -200,7 +203,8 @@ class BillingProvider extends ChangeNotifier {
     final sub = _subscription;
     if (pending == null || sub == null) return;
     final done = pending.plan == PlanIds.club
-        ? sub.clubs.any((c) => c.clubId == pending.clubId && (c.subscription?.active ?? false))
+        ? sub.clubs.any((c) =>
+            c.clubId == pending.clubId && (c.subscription?.active ?? false))
         : sub.hasActiveIndividual;
     if (done) {
       _stopPolling();

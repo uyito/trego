@@ -45,13 +45,16 @@ class _PremiumGateState extends State<PremiumGate> {
           action: TregoButton(label: 'Try again', onPressed: billing.refresh),
         );
       }
-      return const Center(child: CircularProgressIndicator(semanticsLabel: 'Checking your plan'));
+      return const Center(
+          child:
+              CircularProgressIndicator(semanticsLabel: 'Checking your plan'));
     }
 
     return _Message(
       icon: Icons.workspace_premium,
       title: '${widget.feature} is a Premium feature',
-      body: r'Get Premium for $7.99 a month, or free through a club on the Club plan.',
+      body:
+          r'Get Premium for $7.99 a month, or free through a club on the Club plan.',
       action: TregoButton(
         label: 'See plans',
         size: TregoButtonSize.lg,
@@ -69,7 +72,11 @@ class _Message extends StatelessWidget {
   final String body;
   final Widget action;
 
-  const _Message({required this.icon, required this.title, required this.body, required this.action});
+  const _Message(
+      {required this.icon,
+      required this.title,
+      required this.body,
+      required this.action});
 
   @override
   Widget build(BuildContext context) {
@@ -82,14 +89,19 @@ class _Message extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ExcludeSemantics(child: Icon(icon, size: 48, color: tokens.brand)),
+              ExcludeSemantics(
+                  child: Icon(icon, size: 48, color: tokens.brand)),
               const SizedBox(height: Space.lg),
               Semantics(
+                container: true,
                 header: true,
-                child: Text(title, textAlign: TextAlign.center, style: context.typo.title),
+                child: Text(title,
+                    textAlign: TextAlign.center, style: context.typo.title),
               ),
               const SizedBox(height: Space.sm),
-              Text(body, textAlign: TextAlign.center, style: context.typo.body.copyWith(color: tokens.inkMuted)),
+              Text(body,
+                  textAlign: TextAlign.center,
+                  style: context.typo.body.copyWith(color: tokens.inkMuted)),
               const SizedBox(height: Space.xl),
               action,
             ],

@@ -14,8 +14,10 @@ void main() {
 
   setUp(() {
     backend = FakeBillingBackend();
-    backend.on('POST /billing/checkout', 200, {'url': 'https://checkout.stripe.com/c/pay/cs_test_1'});
-    backend.on('POST /billing/portal', 200, {'url': 'https://billing.stripe.com/p/session/x'});
+    backend.on('POST /billing/checkout', 200,
+        {'url': 'https://checkout.stripe.com/c/pay/cs_test_1'});
+    backend.on('POST /billing/portal', 200,
+        {'url': 'https://billing.stripe.com/p/session/x'});
   });
 
   Future<void> pumpClub(WidgetTester tester) async {
@@ -31,8 +33,8 @@ void main() {
         builder: (context) => Scaffold(
           body: Center(
             child: TextButton(
-              onPressed: () => Navigator.of(context)
-                  .push(MaterialPageRoute(builder: (_) => const ClubScreen(clubId: 'club1'))),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => const ClubScreen(clubId: 'club1'))),
               child: const Text('open'),
             ),
           ),
@@ -44,7 +46,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('owner subscribes the club and sees its join code', (tester) async {
+  testWidgets('owner subscribes the club and sees its join code',
+      (tester) async {
     backend.standard(clubs: [clubJson()]);
     await pumpClub(tester);
     expect(find.text('Lakeside Runners'), findsOneWidget);
@@ -55,9 +58,11 @@ void main() {
     await tester.tap(find.text(r'Subscribe for $99/month'));
     await tester.pump();
     await tester.pump();
-    expect(backend.calls.firstWhere((c) => c.path == '/billing/checkout').body, {'plan': 'CLUB', 'clubId': 'club1'});
+    expect(backend.calls.firstWhere((c) => c.path == '/billing/checkout').body,
+        {'plan': 'CLUB', 'clubId': 'club1'});
     expect(backend.opened.single.host, 'checkout.stripe.com');
-    expect(find.text('Waiting for the payment to be confirmed…'), findsOneWidget);
+    expect(
+        find.text('Waiting for the payment to be confirmed…'), findsOneWidget);
     // Stop the poll timer before the test ends.
     backend.standard(
       subscription: {
@@ -68,7 +73,11 @@ void main() {
             'clubId': 'club1',
             'name': 'Lakeside Runners',
             'role': 'OWNER',
-            'subscription': {'plan': 'CLUB', 'status': 'active', 'active': true},
+            'subscription': {
+              'plan': 'CLUB',
+              'status': 'active',
+              'active': true
+            },
           }
         ],
       },
@@ -76,7 +85,8 @@ void main() {
     );
     await tester.pump(const Duration(milliseconds: 30));
     await tester.pumpAndSettle();
-    expect(find.text('Club plan active. Every member has Premium.'), findsOneWidget);
+    expect(find.text('Club plan active. Every member has Premium.'),
+        findsOneWidget);
     await tester.tap(find.text('Manage club billing'));
     await tester.pumpAndSettle();
     expect(backend.calls.last.body, {'clubId': 'club1'});
@@ -84,13 +94,18 @@ void main() {
 
   testWidgets('owner copies and changes the join code', (tester) async {
     String? copied;
-    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
+    tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        copied = (call.arguments as Map)['text'] as String;
+      }
       return null;
     });
-    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    addTearDown(() => tester.binding.defaultBinaryMessenger
+        .setMockMethodCallHandler(SystemChannels.platform, null));
     backend.standard(clubs: [clubJson()]);
-    backend.on('POST /clubs/club1/join-code', 200, {...clubJson(), 'joinCode': 'NEWCODE1'});
+    backend.on('POST /clubs/club1/join-code', 200,
+        {...clubJson(), 'joinCode': 'NEWCODE1'});
     await pumpClub(tester);
 
     await tester.tap(find.byTooltip('Copy join code'));
@@ -116,7 +131,8 @@ void main() {
 
     await tester.tap(find.text('Leave club'));
     await tester.pumpAndSettle();
-    expect(find.text("You'll lose the Premium this club gives you."), findsOneWidget);
+    expect(find.text("You'll lose the Premium this club gives you."),
+        findsOneWidget);
     // Cancel does nothing.
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
@@ -127,7 +143,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Leave'));
     await tester.pumpAndSettle();
-    expect(backend.calls.where((c) => c.method == 'DELETE').single.path, '/clubs/club1/members/me');
+    expect(backend.calls.where((c) => c.method == 'DELETE').single.path,
+        '/clubs/club1/members/me');
     expect(find.byType(ClubScreen), findsNothing);
     expect(find.text('open'), findsOneWidget);
   });

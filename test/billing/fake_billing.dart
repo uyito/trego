@@ -22,11 +22,15 @@ class FakeBillingBackend {
         );
   }
 
-  Future<RawApiResponse> transport(String method, String path, {Object? data}) async {
+  Future<RawApiResponse> transport(String method, String path,
+      {Object? data}) async {
     calls.add((method: method, path: path, body: data));
     final handler = routes['$method $path'];
     if (handler == null) {
-      return const RawApiResponse(404, {'success': false, 'error': {'code': 'NOT_FOUND', 'message': 'no route'}});
+      return const RawApiResponse(404, {
+        'success': false,
+        'error': {'code': 'NOT_FOUND', 'message': 'no route'}
+      });
     }
     return handler(data);
   }
@@ -38,11 +42,14 @@ class FakeBillingBackend {
 
   BillingApi api() => BillingApi(transport: transport);
 
-  BillingProvider provider({Duration poll = const Duration(milliseconds: 20)}) =>
+  BillingProvider provider(
+          {Duration poll = const Duration(milliseconds: 20)}) =>
       BillingProvider(api: api(), opener: opener, pollInterval: poll);
 
   /// Plans, an empty club list and the given subscription.
-  void standard({Map<String, dynamic>? subscription, List<Map<String, dynamic>> clubs = const []}) {
+  void standard(
+      {Map<String, dynamic>? subscription,
+      List<Map<String, dynamic>> clubs = const []}) {
     on('GET /billing/plans', 200, plansJson);
     on('GET /billing/subscription', 200, subscription ?? freeJson);
     on('GET /clubs/mine', 200, clubs);

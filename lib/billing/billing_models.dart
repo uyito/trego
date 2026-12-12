@@ -48,10 +48,13 @@ class BillingPlan {
 }
 
 String formatPrice(int cents, String currency) {
-  final symbol = currency.toLowerCase() == 'usd' ? r'$' : '${currency.toUpperCase()} ';
+  final symbol =
+      currency.toLowerCase() == 'usd' ? r'$' : '${currency.toUpperCase()} ';
   final whole = cents ~/ 100;
   final rest = cents % 100;
-  return rest == 0 ? '$symbol$whole' : '$symbol$whole.${rest.toString().padLeft(2, '0')}';
+  return rest == 0
+      ? '$symbol$whole'
+      : '$symbol$whole.${rest.toString().padLeft(2, '0')}';
 }
 
 class PlanSubscription {
@@ -69,11 +72,14 @@ class PlanSubscription {
     this.cancelAtPeriodEnd = false,
   });
 
-  factory PlanSubscription.fromJson(Map<String, dynamic> json) => PlanSubscription(
+  factory PlanSubscription.fromJson(Map<String, dynamic> json) =>
+      PlanSubscription(
         plan: json['plan'] as String? ?? '',
         status: json['status'] as String? ?? '',
         active: json['active'] as bool? ?? false,
-        currentPeriodEnd: DateTime.tryParse(json['currentPeriodEnd'] as String? ?? '')?.toLocal(),
+        currentPeriodEnd:
+            DateTime.tryParse(json['currentPeriodEnd'] as String? ?? '')
+                ?.toLocal(),
         cancelAtPeriodEnd: json['cancelAtPeriodEnd'] as bool? ?? false,
       );
 
@@ -124,7 +130,8 @@ class SubscriptionState {
 
   static const free = SubscriptionState(premium: false);
 
-  factory SubscriptionState.fromJson(Map<String, dynamic> json) => SubscriptionState(
+  factory SubscriptionState.fromJson(Map<String, dynamic> json) =>
+      SubscriptionState(
         premium: json['premium'] as bool? ?? false,
         premiumSource: json['premiumSource'] as String?,
         individual: _map(json['individual']) == null

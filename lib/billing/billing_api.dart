@@ -11,7 +11,8 @@ typedef BillingTransport = Future<RawApiResponse> Function(
   Object? data,
 });
 
-Future<RawApiResponse> _defaultTransport(String method, String path, {Object? data}) =>
+Future<RawApiResponse> _defaultTransport(String method, String path,
+        {Object? data}) =>
     EnhancedApiClient.instance.send(method, path, data: data);
 
 /// Client for the backend's billing and club endpoints. Every call either
@@ -20,7 +21,8 @@ Future<RawApiResponse> _defaultTransport(String method, String path, {Object? da
 class BillingApi {
   final BillingTransport _send;
 
-  BillingApi({BillingTransport? transport}) : _send = transport ?? _defaultTransport;
+  BillingApi({BillingTransport? transport})
+      : _send = transport ?? _defaultTransport;
 
   Future<List<BillingPlan>> plans() async {
     final data = await _call('GET', '/billing/plans');
@@ -32,7 +34,9 @@ class BillingApi {
 
   Future<SubscriptionState> subscription() async {
     final data = await _call('GET', '/billing/subscription');
-    return data is Map ? SubscriptionState.fromJson(Map<String, dynamic>.from(data)) : SubscriptionState.free;
+    return data is Map
+        ? SubscriptionState.fromJson(Map<String, dynamic>.from(data))
+        : SubscriptionState.free;
   }
 
   /// Returns the Stripe Checkout URL to open.
@@ -67,7 +71,8 @@ class BillingApi {
       _club(await _call('POST', '/clubs/join', data: {'code': code.trim()}));
 
   Future<Club> rotateJoinCode(String clubId) async =>
-      _club(await _call('POST', '/clubs/$clubId/join-code', data: const <String, dynamic>{}));
+      _club(await _call('POST', '/clubs/$clubId/join-code',
+          data: const <String, dynamic>{}));
 
   Future<void> leaveClub(String clubId, String uid) async {
     await _call('DELETE', '/clubs/$clubId/members/$uid');
@@ -75,14 +80,16 @@ class BillingApi {
 
   Club _club(dynamic data) {
     if (data is Map) return Club.fromJson(Map<String, dynamic>.from(data));
-    throw const BillingException(500, 'INVALID_RESPONSE', 'Unexpected response from server');
+    throw const BillingException(
+        500, 'INVALID_RESPONSE', 'Unexpected response from server');
   }
 
   Uri _url(dynamic data) {
     final raw = data is Map ? data['url'] as String? : null;
     final uri = raw == null ? null : Uri.tryParse(raw);
     if (uri == null || uri.scheme != 'https') {
-      throw const BillingException(500, 'INVALID_RESPONSE', 'Unexpected response from server');
+      throw const BillingException(
+          500, 'INVALID_RESPONSE', 'Unexpected response from server');
     }
     return uri;
   }
@@ -96,14 +103,18 @@ class BillingApi {
     }
     final body = response.body;
     final envelope = body is Map<String, dynamic> ? body : null;
-    if (response.statusCode >= 200 && response.statusCode < 300 && envelope?['success'] != false) {
+    if (response.statusCode >= 200 &&
+        response.statusCode < 300 &&
+        envelope?['success'] != false) {
       return envelope?['data'];
     }
     final error = envelope?['error'];
-    final code = error is Map<String, dynamic> ? error['code'] as String? : null;
-    final message = (error is Map<String, dynamic> ? error['message'] as String? : null) ??
-        envelope?['message'] as String? ??
-        'Request failed (${response.statusCode})';
+    final code =
+        error is Map<String, dynamic> ? error['code'] as String? : null;
+    final message =
+        (error is Map<String, dynamic> ? error['message'] as String? : null) ??
+            envelope?['message'] as String? ??
+            'Request failed (${response.statusCode})';
     throw BillingException(response.statusCode, code, message);
   }
 }

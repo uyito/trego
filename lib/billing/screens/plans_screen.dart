@@ -53,7 +53,8 @@ class _PlansScreenState extends State<PlansScreen> with WidgetsBindingObserver {
       await action();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(billingErrorMessage(e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(billingErrorMessage(e))));
       }
     } finally {
       if (mounted) setState(() => _busy = null);
@@ -76,7 +77,8 @@ class _PlansScreenState extends State<PlansScreen> with WidgetsBindingObserver {
     await _run('create', () async {
       final club = await billing.createClub(name);
       if (!mounted) return;
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => ClubScreen(clubId: club.id)));
+      Navigator.of(context)
+          .push(MaterialPageRoute(builder: (_) => ClubScreen(clubId: club.id)));
     });
   }
 
@@ -97,7 +99,8 @@ class _PlansScreenState extends State<PlansScreen> with WidgetsBindingObserver {
     await _run('join', () async {
       final club = await billing.joinClub(code);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('You joined ${club.name}.')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('You joined ${club.name}.')));
     });
   }
 
@@ -118,7 +121,8 @@ class _PlansScreenState extends State<PlansScreen> with WidgetsBindingObserver {
           onRetry: billing.refresh,
         );
       }
-      return const Center(child: CircularProgressIndicator(semanticsLabel: 'Loading plans'));
+      return const Center(
+          child: CircularProgressIndicator(semanticsLabel: 'Loading plans'));
     }
 
     final sub = billing.subscription!;
@@ -132,7 +136,10 @@ class _PlansScreenState extends State<PlansScreen> with WidgetsBindingObserver {
       child: ListView(
         padding: const EdgeInsets.symmetric(vertical: Space.lg),
         children: [
-          _Constrained(child: _StatusCard(subscription: sub, onManage: () => _run('portal', billing.openPortal))),
+          _Constrained(
+              child: _StatusCard(
+                  subscription: sub,
+                  onManage: () => _run('portal', billing.openPortal))),
           if (billing.awaitingPayment)
             _Constrained(
               child: _PendingBanner(
@@ -142,7 +149,9 @@ class _PlansScreenState extends State<PlansScreen> with WidgetsBindingObserver {
               ),
             ),
           if (billing.loadError != null)
-            _Constrained(child: _InlineError(message: billingErrorMessage(billing.loadError!))),
+            _Constrained(
+                child: _InlineError(
+                    message: billingErrorMessage(billing.loadError!))),
           _Constrained(
             child: _PlanCard(
               title: 'Premium',
@@ -172,9 +181,11 @@ class _PlansScreenState extends State<PlansScreen> with WidgetsBindingObserver {
                       size: TregoButtonSize.lg,
                       fullWidth: true,
                       loading: _busy == 'individual',
-                      onPressed: individual?.available == false || billing.awaitingPayment
+                      onPressed: individual?.available == false ||
+                              billing.awaitingPayment
                           ? null
-                          : () => _run('individual', () => billing.checkout(PlanIds.individual)),
+                          : () => _run('individual',
+                              () => billing.checkout(PlanIds.individual)),
                     ),
             ),
           ),
@@ -195,24 +206,32 @@ class _PlansScreenState extends State<PlansScreen> with WidgetsBindingObserver {
                     _OwnedClubRow(
                       club: club,
                       onOpen: () => Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => ClubScreen(clubId: club.id)),
+                        MaterialPageRoute(
+                            builder: (_) => ClubScreen(clubId: club.id)),
                       ),
                     ),
                     const SizedBox(height: Space.sm),
                   ],
                   TregoButton(
-                    label: ownedClubs.isEmpty ? 'Create a club' : 'Create another club',
-                    variant: ownedClubs.isEmpty ? TregoButtonVariant.primary : TregoButtonVariant.secondary,
+                    label: ownedClubs.isEmpty
+                        ? 'Create a club'
+                        : 'Create another club',
+                    variant: ownedClubs.isEmpty
+                        ? TregoButtonVariant.primary
+                        : TregoButtonVariant.secondary,
                     size: TregoButtonSize.lg,
                     fullWidth: true,
                     leadingIcon: Icons.group_add_outlined,
                     loading: _busy == 'create',
-                    onPressed: clubPlan?.available == false ? null : () => _createClub(billing),
+                    onPressed: clubPlan?.available == false
+                        ? null
+                        : () => _createClub(billing),
                   ),
                   if (clubPlan?.available == false) ...[
                     const SizedBox(height: Space.sm),
                     Text("The Club plan isn't available yet.",
-                        style: context.typo.bodySmall.copyWith(color: context.tokens.inkMuted)),
+                        style: context.typo.bodySmall
+                            .copyWith(color: context.tokens.inkMuted)),
                   ],
                 ],
               ),
@@ -230,10 +249,12 @@ class _PlansScreenState extends State<PlansScreen> with WidgetsBindingObserver {
           ),
           _Constrained(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xxl),
+              padding: const EdgeInsets.fromLTRB(
+                  Space.lg, Space.lg, Space.lg, Space.xxl),
               child: Text(
                 'Payments are handled securely by Stripe. Prices are in US dollars and renew monthly until you cancel.',
-                style: context.typo.bodySmall.copyWith(color: context.tokens.inkMuted),
+                style: context.typo.bodySmall
+                    .copyWith(color: context.tokens.inkMuted),
               ),
             ),
           ),
@@ -252,20 +273,28 @@ class _Constrained extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Align(
         alignment: Alignment.topCenter,
-        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600), child: child),
+        child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600), child: child),
       );
 }
 
 class _Card extends StatelessWidget {
   final Widget child;
   final Color? borderColor;
-  const _Card({required this.child, this.borderColor});
+
+  /// When true, each heading, line and button in the card is its own
+  /// screen-reader stop, read top to bottom. The waiting banner sets it
+  /// false so its live region is announced as one message.
+  final bool separateStops;
+  const _Card(
+      {required this.child, this.borderColor, this.separateStops = true});
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
+    final card = Container(
+      margin:
+          const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
       padding: const EdgeInsets.all(Space.lg),
       decoration: BoxDecoration(
         color: tokens.surface,
@@ -274,6 +303,8 @@ class _Card extends StatelessWidget {
       ),
       child: child,
     );
+    return Semantics(
+        container: true, explicitChildNodes: separateStops, child: card);
   }
 }
 
@@ -305,8 +336,11 @@ class _StatusCard extends StatelessWidget {
                   ? 'Your plan ends on ${_date(end)}.'
                   : 'Your plan renews on ${_date(end)}.';
         case 'CLUB':
-          final club = sub.clubs.where((c) => c.subscription?.active ?? false).firstOrNull;
-          detail = club == null ? 'Through your club.' : 'Through ${club.name}.';
+          final club = sub.clubs
+              .where((c) => c.subscription?.active ?? false)
+              .firstOrNull;
+          detail =
+              club == null ? 'Through your club.' : 'Through ${club.name}.';
         case 'TRIAL':
           detail = 'Free trial for new members.';
         case 'ADMIN':
@@ -333,28 +367,39 @@ class _StatusCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Semantics(header: true, child: Text(headline, style: context.typo.titleSmall)),
+                  Semantics(
+                      container: true,
+                      header: true,
+                      child: Text(headline, style: context.typo.titleSmall)),
                   if (detail != null) ...[
                     const SizedBox(height: Space.xs),
-                    Text(detail, style: context.typo.bodySmall.copyWith(color: tokens.inkMuted)),
+                    Text(detail,
+                        style: context.typo.bodySmall
+                            .copyWith(color: tokens.inkMuted)),
                   ],
                   if (pastDue) ...[
                     const SizedBox(height: Space.sm),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        ExcludeSemantics(child: Icon(Icons.error_outline, size: 18, color: tokens.danger)),
+                        ExcludeSemantics(
+                            child: Icon(Icons.error_outline,
+                                size: 18, color: tokens.danger)),
                         const SizedBox(width: Space.xs),
                         Expanded(
                           child: Text(
                             "Your last payment didn't go through. Update your card to keep Premium.",
-                            style: context.typo.bodySmall.copyWith(color: tokens.ink),
+                            style: context.typo.bodySmall
+                                .copyWith(color: tokens.ink),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: Space.sm),
-                    TregoButton(label: 'Update card', onPressed: onManage, variant: TregoButtonVariant.secondary),
+                    TregoButton(
+                        label: 'Update card',
+                        onPressed: onManage,
+                        variant: TregoButtonVariant.secondary),
                   ],
                 ],
               ),
@@ -367,7 +412,20 @@ class _StatusCard extends StatelessWidget {
 }
 
 String _date(DateTime d) {
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec'
+  ];
   return '${months[d.month - 1]} ${d.day}, ${d.year}';
 }
 
@@ -375,7 +433,8 @@ class _PendingBanner extends StatelessWidget {
   final bool polling;
   final Future<void> Function() onCheck;
   final VoidCallback onCancel;
-  const _PendingBanner({required this.polling, required this.onCheck, required this.onCancel});
+  const _PendingBanner(
+      {required this.polling, required this.onCheck, required this.onCancel});
 
   @override
   Widget build(BuildContext context) {
@@ -384,6 +443,7 @@ class _PendingBanner extends StatelessWidget {
       liveRegion: true,
       container: true,
       child: _Card(
+        separateStops: false,
         borderColor: tokens.brand,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -391,7 +451,10 @@ class _PendingBanner extends StatelessWidget {
             Row(
               children: [
                 if (polling) ...[
-                  const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
+                  const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2)),
                   const SizedBox(width: Space.md),
                 ],
                 Expanded(
@@ -414,8 +477,14 @@ class _PendingBanner extends StatelessWidget {
               spacing: Space.sm,
               runSpacing: Space.sm,
               children: [
-                TregoButton(label: 'Check again', onPressed: onCheck, variant: TregoButtonVariant.secondary),
-                TregoButton(label: 'Stop waiting', onPressed: onCancel, variant: TregoButtonVariant.ghost),
+                TregoButton(
+                    label: 'Check again',
+                    onPressed: onCheck,
+                    variant: TregoButtonVariant.secondary),
+                TregoButton(
+                    label: 'Stop waiting',
+                    onPressed: onCancel,
+                    variant: TregoButtonVariant.ghost),
               ],
             ),
           ],
@@ -449,7 +518,10 @@ class _PlanCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(header: true, child: Text(title, style: context.typo.title)),
+          Semantics(
+              container: true,
+              header: true,
+              child: Text(title, style: context.typo.title)),
           const SizedBox(height: Space.xs),
           MergeSemantics(
             child: Row(
@@ -458,7 +530,9 @@ class _PlanCard extends StatelessWidget {
               children: [
                 Text(price, style: context.typo.stat),
                 const SizedBox(width: Space.xs),
-                Text(interval, style: context.typo.bodySmall.copyWith(color: tokens.inkMuted)),
+                Text(interval,
+                    style: context.typo.bodySmall
+                        .copyWith(color: tokens.inkMuted)),
               ],
             ),
           ),
@@ -469,14 +543,17 @@ class _PlanCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  ExcludeSemantics(child: Icon(Icons.check, size: 18, color: tokens.success)),
+                  ExcludeSemantics(
+                      child:
+                          Icon(Icons.check, size: 18, color: tokens.success)),
                   const SizedBox(width: Space.sm),
                   Expanded(child: Text(f, style: context.typo.body)),
                 ],
               ),
             ),
           if (footnote != null) ...[
-            Text(footnote!, style: context.typo.bodySmall.copyWith(color: tokens.inkMuted)),
+            Text(footnote!,
+                style: context.typo.bodySmall.copyWith(color: tokens.inkMuted)),
             const SizedBox(height: Space.sm),
           ],
           const SizedBox(height: Space.sm),
@@ -495,7 +572,8 @@ class _OwnedClubRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final members = '${club.memberCount} ${club.memberCount == 1 ? 'member' : 'members'}';
+    final members =
+        '${club.memberCount} ${club.memberCount == 1 ? 'member' : 'members'}';
     return Material(
       color: tokens.canvas,
       shape: RoundedRectangleBorder(
@@ -508,7 +586,8 @@ class _OwnedClubRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
+            padding: const EdgeInsets.symmetric(
+                horizontal: Space.md, vertical: Space.sm),
             child: Row(
               children: [
                 Expanded(
@@ -517,9 +596,13 @@ class _OwnedClubRow extends StatelessWidget {
                     children: [
                       Text(club.name, style: context.typo.titleSmall),
                       Text(
-                        club.subscriptionActive ? '$members · Club plan active' : '$members · Not subscribed',
+                        club.subscriptionActive
+                            ? '$members · Club plan active'
+                            : '$members · Not subscribed',
                         style: context.typo.bodySmall.copyWith(
-                          color: club.subscriptionActive ? tokens.ink : tokens.inkMuted,
+                          color: club.subscriptionActive
+                              ? tokens.ink
+                              : tokens.inkMuted,
                         ),
                       ),
                     ],
@@ -555,7 +638,10 @@ class _JoinSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(header: true, child: Text('Part of a club?', style: context.typo.titleSmall)),
+          Semantics(
+              container: true,
+              header: true,
+              child: Text('Part of a club?', style: context.typo.titleSmall)),
           const SizedBox(height: Space.xs),
           Text(
             'If your club has the Club plan, join with the code your organizer shared and get Premium at no cost.',
@@ -567,7 +653,9 @@ class _JoinSection extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               title: Text(club.name, style: context.typo.titleSmall),
               subtitle: Text(
-                club.subscriptionActive ? 'Premium through this club' : "This club isn't on the Club plan",
+                club.subscriptionActive
+                    ? 'Premium through this club'
+                    : "This club isn't on the Club plan",
                 style: context.typo.bodySmall.copyWith(color: tokens.inkMuted),
               ),
               trailing: Icon(Icons.chevron_right, color: tokens.inkMuted),
@@ -601,7 +689,8 @@ class _LoadError extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(message, textAlign: TextAlign.center, style: context.typo.body),
+              Text(message,
+                  textAlign: TextAlign.center, style: context.typo.body),
               const SizedBox(height: Space.lg),
               TregoButton(label: 'Try again', onPressed: onRetry),
             ],
@@ -616,8 +705,10 @@ class _InlineError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.xs),
-        child: Text(message, style: context.typo.bodySmall.copyWith(color: context.tokens.ink)),
+        padding: const EdgeInsets.symmetric(
+            horizontal: Space.lg, vertical: Space.xs),
+        child: Text(message,
+            style: context.typo.bodySmall.copyWith(color: context.tokens.ink)),
       );
 }
 
@@ -667,14 +758,20 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
           controller: _controller,
           autofocus: true,
           maxLength: widget.maxLength,
-          textCapitalization: widget.upperCase ? TextCapitalization.characters : TextCapitalization.words,
-          decoration: InputDecoration(labelText: widget.label, hintText: widget.hint),
+          textCapitalization: widget.upperCase
+              ? TextCapitalization.characters
+              : TextCapitalization.words,
+          decoration:
+              InputDecoration(labelText: widget.label, hintText: widget.hint),
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _submit(),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
-          FilledButton(onPressed: _valid ? _submit : null, child: Text(widget.action)),
+          TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: _valid ? _submit : null, child: Text(widget.action)),
         ],
       );
 }

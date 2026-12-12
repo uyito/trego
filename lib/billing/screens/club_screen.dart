@@ -31,7 +31,8 @@ class _ClubScreenState extends State<ClubScreen> {
       await action();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(billingErrorMessage(e))));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(billingErrorMessage(e))));
       }
     } finally {
       if (mounted) setState(() => _busy = null);
@@ -45,8 +46,12 @@ class _ClubScreenState extends State<ClubScreen> {
         title: Text(title),
         content: Text(body),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(action)),
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              child: Text(action)),
         ],
       ),
     );
@@ -63,7 +68,8 @@ class _ClubScreenState extends State<ClubScreen> {
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(Space.xl),
-                child: Text("You're no longer in this club.", style: context.typo.body),
+                child: Text("You're no longer in this club.",
+                    style: context.typo.body),
               ),
             )
           : _body(context, billing, club),
@@ -72,11 +78,14 @@ class _ClubScreenState extends State<ClubScreen> {
 
   Widget _body(BuildContext context, BillingProvider billing, Club club) {
     final tokens = context.tokens;
-    final membership = billing.subscription?.clubs.where((c) => c.clubId == club.id).firstOrNull;
+    final membership = billing.subscription?.clubs
+        .where((c) => c.clubId == club.id)
+        .firstOrNull;
     final sub = membership?.subscription;
     final active = sub?.active ?? club.subscriptionActive;
     final price = billing.plan(PlanIds.club);
-    final members = '${club.memberCount} ${club.memberCount == 1 ? 'member' : 'members'}';
+    final members =
+        '${club.memberCount} ${club.memberCount == 1 ? 'member' : 'members'}';
     final waitingForThisClub = billing.pending?.clubId == club.id;
 
     String planLine;
@@ -87,7 +96,8 @@ class _ClubScreenState extends State<ClubScreen> {
     } else if (sub?.pastDue ?? false) {
       planLine = "The club's last payment didn't go through.";
     } else if (sub?.cancelAtPeriodEnd ?? false) {
-      planLine = 'Club plan active until it ends at the close of this billing period.';
+      planLine =
+          'Club plan active until it ends at the close of this billing period.';
     } else {
       planLine = 'Club plan active. Every member has Premium.';
     }
@@ -99,103 +109,136 @@ class _ClubScreenState extends State<ClubScreen> {
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(club.isOwner ? 'You own this club · $members' : 'Member · $members',
-                    style: context.typo.bodySmall.copyWith(color: tokens.inkMuted)),
-                const SizedBox(height: Space.lg),
-                Semantics(header: true, child: Text('Plan', style: context.typo.titleSmall)),
-                const SizedBox(height: Space.xs),
-                Text(planLine,
-                    style: context.typo.body.copyWith(color: active ? tokens.ink : tokens.inkMuted)),
-                if (club.isOwner) ...[
-                  const SizedBox(height: Space.md),
-                  if (active)
-                    TregoButton(
-                      label: 'Manage club billing',
-                      variant: TregoButtonVariant.secondary,
-                      size: TregoButtonSize.lg,
-                      fullWidth: true,
-                      loading: _busy == 'portal',
-                      onPressed: () => _run('portal', () => billing.openPortal(clubId: club.id)),
-                    )
-                  else
-                    TregoButton(
-                      label: price?.available == false
-                          ? 'Club plan not available yet'
-                          : 'Subscribe for ${price?.priceLabel ?? r'$99'}${price?.intervalLabel ?? '/month'}',
-                      size: TregoButtonSize.lg,
-                      fullWidth: true,
-                      loading: _busy == 'checkout',
-                      onPressed: price?.available == false || waitingForThisClub
-                          ? null
-                          : () => _run('checkout', () => billing.checkout(PlanIds.club, clubId: club.id)),
-                    ),
-                  if (waitingForThisClub) ...[
-                    const SizedBox(height: Space.sm),
+            // Each line is its own screen-reader stop, read top to bottom.
+            child: Semantics(
+              explicitChildNodes: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                      club.isOwner
+                          ? 'You own this club · $members'
+                          : 'Member · $members',
+                      style: context.typo.bodySmall
+                          .copyWith(color: tokens.inkMuted)),
+                  const SizedBox(height: Space.lg),
+                  Semantics(
+                      container: true,
+                      header: true,
+                      child: Text('Plan', style: context.typo.titleSmall)),
+                  const SizedBox(height: Space.xs),
+                  Text(planLine,
+                      style: context.typo.body.copyWith(
+                          color: active ? tokens.ink : tokens.inkMuted)),
+                  if (club.isOwner) ...[
+                    const SizedBox(height: Space.md),
+                    if (active)
+                      TregoButton(
+                        label: 'Manage club billing',
+                        variant: TregoButtonVariant.secondary,
+                        size: TregoButtonSize.lg,
+                        fullWidth: true,
+                        loading: _busy == 'portal',
+                        onPressed: () => _run('portal',
+                            () => billing.openPortal(clubId: club.id)),
+                      )
+                    else
+                      TregoButton(
+                        label: price?.available == false
+                            ? 'Club plan not available yet'
+                            : 'Subscribe for ${price?.priceLabel ?? r'$99'}${price?.intervalLabel ?? '/month'}',
+                        size: TregoButtonSize.lg,
+                        fullWidth: true,
+                        loading: _busy == 'checkout',
+                        onPressed:
+                            price?.available == false || waitingForThisClub
+                                ? null
+                                : () => _run(
+                                    'checkout',
+                                    () => billing.checkout(PlanIds.club,
+                                        clubId: club.id)),
+                      ),
+                    if (waitingForThisClub) ...[
+                      const SizedBox(height: Space.sm),
+                      Semantics(
+                        liveRegion: true,
+                        child: Text('Waiting for the payment to be confirmed…',
+                            style: context.typo.bodySmall
+                                .copyWith(color: tokens.inkMuted)),
+                      ),
+                    ],
+                    const SizedBox(height: Space.xl),
                     Semantics(
-                      liveRegion: true,
-                      child: Text('Waiting for the payment to be confirmed…',
-                          style: context.typo.bodySmall.copyWith(color: tokens.inkMuted)),
+                        container: true,
+                        header: true,
+                        child:
+                            Text('Join code', style: context.typo.titleSmall)),
+                    const SizedBox(height: Space.xs),
+                    Text(
+                        'Share this code so members can join from Plans → Join with a code.',
+                        style: context.typo.bodySmall
+                            .copyWith(color: tokens.inkMuted)),
+                    const SizedBox(height: Space.sm),
+                    _JoinCode(
+                      code: club.joinCode ?? '—',
+                      onCopy: club.joinCode == null
+                          ? null
+                          : () async {
+                              await Clipboard.setData(
+                                  ClipboardData(text: club.joinCode!));
+                              if (!context.mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                      content: Text('Join code copied')));
+                            },
+                    ),
+                    const SizedBox(height: Space.sm),
+                    TregoButton(
+                      label: 'Change code',
+                      variant: TregoButtonVariant.ghost,
+                      loading: _busy == 'rotate',
+                      onPressed: () async {
+                        final ok = await _confirm(
+                          'Change the join code?',
+                          'The current code will stop working. People already in the club stay in.',
+                          'Change code',
+                        );
+                        if (ok) {
+                          await _run(
+                              'rotate', () => billing.rotateJoinCode(club.id));
+                        }
+                      },
+                    ),
+                  ] else ...[
+                    const SizedBox(height: Space.xl),
+                    TregoButton(
+                      label: 'Leave club',
+                      variant: TregoButtonVariant.destructive,
+                      size: TregoButtonSize.lg,
+                      fullWidth: true,
+                      loading: _busy == 'leave',
+                      onPressed: () async {
+                        final uid = context
+                            .read<AppStateProvider>()
+                            .user?['uid'] as String?;
+                        final ok = await _confirm(
+                          'Leave ${club.name}?',
+                          active
+                              ? "You'll lose the Premium this club gives you."
+                              : 'You can rejoin with a new code.',
+                          'Leave',
+                        );
+                        if (!ok || uid == null || !context.mounted) return;
+                        final navigator = Navigator.of(context);
+                        await _run('leave', () async {
+                          await billing.leaveClub(club.id, uid);
+                          if (mounted) navigator.pop();
+                        });
+                      },
                     ),
                   ],
-                  const SizedBox(height: Space.xl),
-                  Semantics(header: true, child: Text('Join code', style: context.typo.titleSmall)),
-                  const SizedBox(height: Space.xs),
-                  Text('Share this code so members can join from Plans → Join with a code.',
-                      style: context.typo.bodySmall.copyWith(color: tokens.inkMuted)),
-                  const SizedBox(height: Space.sm),
-                  _JoinCode(
-                    code: club.joinCode ?? '—',
-                    onCopy: club.joinCode == null
-                        ? null
-                        : () async {
-                            await Clipboard.setData(ClipboardData(text: club.joinCode!));
-                            if (!context.mounted) return;
-                            ScaffoldMessenger.of(context)
-                                .showSnackBar(const SnackBar(content: Text('Join code copied')));
-                          },
-                  ),
-                  const SizedBox(height: Space.sm),
-                  TregoButton(
-                    label: 'Change code',
-                    variant: TregoButtonVariant.ghost,
-                    loading: _busy == 'rotate',
-                    onPressed: () async {
-                      final ok = await _confirm(
-                        'Change the join code?',
-                        'The current code will stop working. People already in the club stay in.',
-                        'Change code',
-                      );
-                      if (ok) await _run('rotate', () => billing.rotateJoinCode(club.id));
-                    },
-                  ),
-                ] else ...[
-                  const SizedBox(height: Space.xl),
-                  TregoButton(
-                    label: 'Leave club',
-                    variant: TregoButtonVariant.destructive,
-                    size: TregoButtonSize.lg,
-                    fullWidth: true,
-                    loading: _busy == 'leave',
-                    onPressed: () async {
-                      final uid = context.read<AppStateProvider>().user?['uid'] as String?;
-                      final ok = await _confirm(
-                        'Leave ${club.name}?',
-                        active ? "You'll lose the Premium this club gives you." : 'You can rejoin with a new code.',
-                        'Leave',
-                      );
-                      if (!ok || uid == null || !context.mounted) return;
-                      final navigator = Navigator.of(context);
-                      await _run('leave', () async {
-                        await billing.leaveClub(club.id, uid);
-                        if (mounted) navigator.pop();
-                      });
-                    },
-                  ),
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -213,7 +256,8 @@ class _JoinCode extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
+      padding:
+          const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
       decoration: BoxDecoration(
         color: tokens.surfaceSunken,
         borderRadius: BorderRadius.circular(Radii.button),
@@ -224,7 +268,9 @@ class _JoinCode extends StatelessWidget {
           Expanded(
             child: SelectableText(
               code,
-              style: context.typo.title.copyWith(letterSpacing: 3, fontFeatures: const [FontFeature.tabularFigures()]),
+              style: context.typo.title.copyWith(
+                  letterSpacing: 3,
+                  fontFeatures: const [FontFeature.tabularFigures()]),
               semanticsLabel: 'Join code ${code.split('').join(' ')}',
             ),
           ),

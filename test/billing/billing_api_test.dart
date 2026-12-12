@@ -45,25 +45,33 @@ void main() {
   });
 
   test('checkout sends plan and clubId and returns the Stripe url', () async {
-    backend.on('POST /billing/checkout', 200, {'sessionId': 'cs_test_1', 'url': 'https://checkout.stripe.com/c/pay/cs_test_1'});
+    backend.on('POST /billing/checkout', 200, {
+      'sessionId': 'cs_test_1',
+      'url': 'https://checkout.stripe.com/c/pay/cs_test_1'
+    });
     final url = await api.startCheckout(PlanIds.club, clubId: 'c1');
     expect(url.host, 'checkout.stripe.com');
     expect(backend.calls.single.body, {'plan': 'CLUB', 'clubId': 'c1'});
   });
 
   test('individual checkout omits clubId', () async {
-    backend.on('POST /billing/checkout', 200, {'url': 'https://checkout.stripe.com/x'});
+    backend.on('POST /billing/checkout', 200,
+        {'url': 'https://checkout.stripe.com/x'});
     await api.startCheckout(PlanIds.individual);
     expect(backend.calls.single.body, {'plan': 'INDIVIDUAL_PREMIUM'});
   });
 
   test('a non-https url is refused', () async {
     backend.on('POST /billing/portal', 200, {'url': 'javascript:alert(1)'});
-    expect(api.portal(), throwsA(isA<BillingException>().having((e) => e.code, 'code', 'INVALID_RESPONSE')));
+    expect(
+        api.portal(),
+        throwsA(isA<BillingException>()
+            .having((e) => e.code, 'code', 'INVALID_RESPONSE')));
   });
 
   test('errors keep status and backend code', () async {
-    backend.on('POST /billing/checkout', 409, null, errorCode: 'ALREADY_SUBSCRIBED');
+    backend.on('POST /billing/checkout', 409, null,
+        errorCode: 'ALREADY_SUBSCRIBED');
     await expectLater(
       api.startCheckout(PlanIds.individual),
       throwsA(isA<BillingException>()
@@ -73,10 +81,13 @@ void main() {
   });
 
   test('no response at all is a network error', () async {
-    final api = BillingApi(transport: (m, p, {data}) async => throw DioException(requestOptions: RequestOptions(path: p)));
+    final api = BillingApi(
+        transport: (m, p, {data}) async =>
+            throw DioException(requestOptions: RequestOptions(path: p)));
     await expectLater(
       api.plans(),
-      throwsA(isA<BillingException>().having((e) => e.isNetwork, 'isNetwork', isTrue)),
+      throwsA(isA<BillingException>()
+          .having((e) => e.isNetwork, 'isNetwork', isTrue)),
     );
   });
 

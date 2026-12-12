@@ -2,7 +2,9 @@ import 'billing_models.dart';
 
 /// Plain-language text for a failed billing or club request.
 String billingErrorMessage(Object error) {
-  if (error is! BillingException) return 'Something went wrong. Please try again.';
+  if (error is! BillingException) {
+    return 'Something went wrong. Please try again.';
+  }
   switch (error.code) {
     case 'NETWORK':
       return "Can't reach Trego right now. Check your connection and try again.";
@@ -34,6 +36,8 @@ String billingErrorMessage(Object error) {
       return "The payment service didn't respond. Please try again.";
   }
   if (error.statusCode == 401) return 'Please sign in again.';
-  if (error.statusCode >= 500) return 'Trego is having trouble right now. Please try again.';
+  if (error.statusCode >= 500) {
+    return 'Trego is having trouble right now. Please try again.';
+  }
   return error.message;
 }

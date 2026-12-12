@@ -10,9 +10,11 @@ import 'fake_billing.dart';
 void main() {
   initTestEnv();
 
-  const gated = PremiumGate(feature: 'AI recommendations', child: Text('secret coach content'));
+  const gated = PremiumGate(
+      feature: 'AI recommendations', child: Text('secret coach content'));
 
-  Future<FakeBillingBackend> pumpGate(WidgetTester tester, void Function(FakeBillingBackend) setup) async {
+  Future<FakeBillingBackend> pumpGate(
+      WidgetTester tester, void Function(FakeBillingBackend) setup) async {
     final backend = FakeBillingBackend();
     setup(backend);
     final billing = backend.provider();
@@ -28,20 +30,29 @@ void main() {
   });
 
   testWidgets('trial users see the feature', (tester) async {
-    await pumpGate(tester, (b) => b.standard(subscription: {'premium': true, 'premiumSource': 'TRIAL', 'clubs': []}));
+    await pumpGate(
+        tester,
+        (b) => b.standard(subscription: {
+              'premium': true,
+              'premiumSource': 'TRIAL',
+              'clubs': []
+            }));
     expect(find.text('secret coach content'), findsOneWidget);
   });
 
-  testWidgets('free users see the paywall and can open the plans', (tester) async {
+  testWidgets('free users see the paywall and can open the plans',
+      (tester) async {
     await pumpGate(tester, (b) => b.standard());
     expect(find.text('secret coach content'), findsNothing);
-    expect(find.text('AI recommendations is a Premium feature'), findsOneWidget);
+    expect(
+        find.text('AI recommendations is a Premium feature'), findsOneWidget);
     await tester.tap(find.text('See plans'));
     await tester.pumpAndSettle();
     expect(find.byType(PlansScreen), findsOneWidget);
   });
 
-  testWidgets('a failed plan check offers a retry instead of the paywall', (tester) async {
+  testWidgets('a failed plan check offers a retry instead of the paywall',
+      (tester) async {
     final backend = await pumpGate(tester, (b) {
       b.standard();
       b.on('GET /billing/subscription', 503, null, errorCode: 'FB_003');

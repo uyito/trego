@@ -9,8 +9,10 @@ void main() {
 
   setUp(() {
     backend = FakeBillingBackend()..standard();
-    backend.on('POST /billing/checkout', 200, {'url': 'https://checkout.stripe.com/c/pay/cs_test_1'});
-    backend.on('POST /billing/portal', 200, {'url': 'https://billing.stripe.com/p/session/x'});
+    backend.on('POST /billing/checkout', 200,
+        {'url': 'https://checkout.stripe.com/c/pay/cs_test_1'});
+    backend.on('POST /billing/portal', 200,
+        {'url': 'https://billing.stripe.com/p/session/x'});
   });
 
   test('refresh loads subscription, plans and clubs', () async {
@@ -64,7 +66,8 @@ void main() {
     await p.refresh();
     await p.checkout(PlanIds.club, clubId: 'club1');
     await Future<void>.delayed(const Duration(milliseconds: 60));
-    expect(p.awaitingPayment, isTrue, reason: 'trial premium is not the club paying');
+    expect(p.awaitingPayment, isTrue,
+        reason: 'trial premium is not the club paying');
 
     backend.on('GET /billing/subscription', 200, {
       'premium': true,
@@ -83,7 +86,8 @@ void main() {
     p.dispose();
   });
 
-  test('polling stops after the timeout but keeps the pending banner', () async {
+  test('polling stops after the timeout but keeps the pending banner',
+      () async {
     final p = BillingProvider(
       api: backend.api(),
       opener: backend.opener,
@@ -100,22 +104,28 @@ void main() {
     p.dispose();
   });
 
-  test('a checkout page that will not open is an error, not a pending payment', () async {
+  test('a checkout page that will not open is an error, not a pending payment',
+      () async {
     backend.openSucceeds = false;
     final p = backend.provider();
     await p.refresh();
-    await expectLater(p.checkout(PlanIds.individual),
-        throwsA(isA<BillingException>().having((e) => e.code, 'code', 'OPEN_FAILED')));
+    await expectLater(
+        p.checkout(PlanIds.individual),
+        throwsA(isA<BillingException>()
+            .having((e) => e.code, 'code', 'OPEN_FAILED')));
     expect(p.awaitingPayment, isFalse);
     p.dispose();
   });
 
   test('server errors on checkout reach the caller', () async {
-    backend.on('POST /billing/checkout', 409, null, errorCode: 'ALREADY_SUBSCRIBED');
+    backend.on('POST /billing/checkout', 409, null,
+        errorCode: 'ALREADY_SUBSCRIBED');
     final p = backend.provider();
     await p.refresh();
-    await expectLater(p.checkout(PlanIds.individual),
-        throwsA(isA<BillingException>().having((e) => e.code, 'code', 'ALREADY_SUBSCRIBED')));
+    await expectLater(
+        p.checkout(PlanIds.individual),
+        throwsA(isA<BillingException>()
+            .having((e) => e.code, 'code', 'ALREADY_SUBSCRIBED')));
     expect(backend.opened, isEmpty);
     p.dispose();
   });
@@ -142,7 +152,8 @@ void main() {
 
   test('rotating a join code updates that club in place', () async {
     backend.standard(clubs: [clubJson()]);
-    backend.on('POST /clubs/club1/join-code', 200, {...clubJson(), 'joinCode': 'NEWCODE1'});
+    backend.on('POST /clubs/club1/join-code', 200,
+        {...clubJson(), 'joinCode': 'NEWCODE1'});
     final p = backend.provider();
     await p.refresh();
     await p.rotateJoinCode('club1');
