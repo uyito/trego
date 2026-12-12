@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'auth/login_screen.dart';
 import 'auth/register_screen.dart';
+import 'billing/billing_provider.dart';
 import 'metrics/metrics_api_client.dart';
 import 'metrics/metrics_provider.dart';
 import 'notifications/notifications_provider.dart';
@@ -63,6 +64,7 @@ class _TregoAppState extends State<TregoApp> {
           create: (_) => NotificationsProvider(),
         ),
         Provider<SocialService>(create: (_) => SocialService()),
+        ChangeNotifierProvider<BillingProvider>(create: (_) => BillingProvider()),
       ],
       child: Consumer2<AppStateProvider, AppearanceController>(
         builder: (context, appState, appearance, _) {
@@ -75,6 +77,15 @@ class _TregoAppState extends State<TregoApp> {
               context.read<NotificationsProvider>().clear();
             });
           }
+          // The plan belongs to one account: a sign-out or a different
+          // user drops it, including any load still in flight.
+          final billingUid = appState.isAuthenticated
+              ? (appState.user?['uid'] as String?)
+              : null;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!context.mounted) return;
+            context.read<BillingProvider>().setUser(billingUid);
+          });
           // Register/unregister this device for push as auth flips.
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (appState.isAuthenticated) {

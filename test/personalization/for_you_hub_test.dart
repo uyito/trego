@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:trego/billing/billing_provider.dart';
 import 'package:trego/personalization/for_you_hub.dart';
+import 'package:trego/personalization/screens/enhanced_recommendations_screen.dart';
+
+import '../billing/fake_billing.dart';
 
 import '../helpers/test_app.dart';
 
@@ -31,7 +36,10 @@ void main() {
       // resolve instead of leaving a connection-timeout Timer pending when
       // the test ends.
       await tester.runAsync(() async {
-        await tester.pumpWidget(testApp(const ForYouHub()));
+        await tester.pumpWidget(ChangeNotifierProvider<BillingProvider>(
+          create: (_) => (FakeBillingBackend()..standard(subscription: individualJson)).provider(),
+          child: testApp(const ForYouHub()),
+        ));
         await tester.pump();
         await Future<void>.delayed(const Duration(milliseconds: 300));
       });
@@ -42,6 +50,8 @@ void main() {
       expect(find.text('Achievements'), findsOneWidget);
       expect(find.text('Insights'), findsOneWidget);
       expect(find.byType(TabBar), findsOneWidget);
+      // Premium user: the recommendations tab shows the real screen.
+      expect(find.byType(EnhancedRecommendationsScreen), findsOneWidget);
     } finally {
       FlutterError.onError = previousOnError;
     }
@@ -62,5 +72,16 @@ void main() {
         reason: 'Unexpected exception during ForYouHub test: $e',
       );
     }
+  });
+
+  testWidgets('free users see the Premium prompt instead of AI recommendations', (tester) async {
+    await tester.pumpWidget(ChangeNotifierProvider<BillingProvider>(
+      create: (_) => (FakeBillingBackend()..standard()).provider(),
+      child: testApp(const ForYouHub()),
+    ));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('AI recommendations is a Premium feature'), findsOneWidget);
+    expect(find.byType(EnhancedRecommendationsScreen), findsNothing);
   });
 }

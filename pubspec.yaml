@@ -87,6 +87,7 @@ dependencies:
 
   # Keep the screen awake during recording
   wakelock_plus: ^1.2.8
+  url_launcher: ^6.3.2
 
 dev_dependencies:
   flutter_test:
