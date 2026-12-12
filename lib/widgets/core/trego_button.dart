@@ -41,6 +41,8 @@ class TregoButton extends StatelessWidget {
             child: CircularProgressIndicator(
               strokeWidth: 2,
               color: colors.fg,
+              // Keeps the button's name for screen readers while it works.
+              semanticsLabel: label,
             ),
           )
         : Row(
@@ -106,7 +108,9 @@ class TregoButton extends StatelessWidget {
         // Brand red text is too faint on the dark theme's backgrounds
         // (under WCAG AA's 4.5:1), so there the label uses ink and the
         // red border carries the brand.
-        final fg = _contrast(t.brand, t.surface) >= 4.5 ? t.brand : t.ink;
+        final readable = _contrast(t.brand, t.surface) >= 4.5 &&
+            _contrast(t.brand, t.canvas) >= 4.5;
+        final fg = readable ? t.brand : t.ink;
         return _ButtonColors(bg: Colors.transparent, fg: fg, border: t.brand);
       case TregoButtonVariant.ghost:
         return _ButtonColors(bg: Colors.transparent, fg: t.ink, border: null);

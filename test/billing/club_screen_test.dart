@@ -148,4 +148,23 @@ void main() {
     expect(find.byType(ClubScreen), findsNothing);
     expect(find.text('open'), findsOneWidget);
   });
+
+  testWidgets('club page meets tap target and label guidelines',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    backend.standard(clubs: [clubJson()]);
+    await pumpClub(tester);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
+  });
+
+  testWidgets('a double tap on Change code opens one dialog', (tester) async {
+    backend.standard(clubs: [clubJson()]);
+    await pumpClub(tester);
+    await tester.tap(find.text('Change code'));
+    await tester.tap(find.text('Change code'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsOneWidget);
+  });
 }

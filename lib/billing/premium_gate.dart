@@ -5,6 +5,7 @@ import '../shared/theme/context_tokens.dart';
 import '../shared/theme/trego_tokens.dart';
 import '../widgets/core/trego_button.dart';
 import 'billing_messages.dart';
+import 'billing_models.dart';
 import 'billing_provider.dart';
 import 'screens/plans_screen.dart';
 
@@ -37,12 +38,21 @@ class _PremiumGateState extends State<PremiumGate> {
     if (billing.isPremium) return widget.child;
 
     if (!billing.loaded) {
+      // Load again after a sign-out cleared the plan while this was open.
+      if (!billing.loading && billing.loadError == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) context.read<BillingProvider>().ensureLoaded();
+        });
+      }
       if (billing.loadError != null && !billing.loading) {
         return _Message(
           icon: Icons.cloud_off,
           title: "Couldn't check your plan",
           body: billingErrorMessage(billing.loadError!),
-          action: TregoButton(label: 'Try again', onPressed: billing.refresh),
+          action: TregoButton(
+              label: 'Try again',
+              size: TregoButtonSize.lg,
+              onPressed: billing.refresh),
         );
       }
       return const Center(
@@ -50,11 +60,13 @@ class _PremiumGateState extends State<PremiumGate> {
               CircularProgressIndicator(semanticsLabel: 'Checking your plan'));
     }
 
+    final premiumPrice =
+        billing.plan(PlanIds.individual)?.priceLabel ?? r'$7.99';
     return _Message(
       icon: Icons.workspace_premium,
       title: '${widget.feature} is a Premium feature',
-      body:
-          r'Get Premium for $7.99 a month, or free through a club on the Club plan.',
+      body: 'Get Premium for $premiumPrice a month, or free through a club '
+          'on the Club plan.',
       action: TregoButton(
         label: 'See plans',
         size: TregoButtonSize.lg,

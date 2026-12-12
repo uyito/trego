@@ -9,7 +9,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   GoogleFonts.config.allowRuntimeFetching = false;
 
-  testWidgets('dark theme exposes dark tokens via context.tokens', (tester) async {
+  testWidgets('dark theme exposes dark tokens via context.tokens',
+      (tester) async {
     late TregoTokens captured;
     await tester.pumpWidget(
       MaterialApp(
@@ -28,7 +29,8 @@ void main() {
     expect(captured.ink, const Color(0xFFFFFFFF));
   });
 
-  testWidgets('light theme exposes light tokens via context.tokens', (tester) async {
+  testWidgets('light theme exposes light tokens via context.tokens',
+      (tester) async {
     late TregoTokens captured;
     await tester.pumpWidget(
       MaterialApp(

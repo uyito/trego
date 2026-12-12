@@ -59,7 +59,8 @@ void main() {
     expect(notifyCount, 0);
   });
 
-  test('load() notifies listeners when stored preference differs from default', () async {
+  test('load() notifies listeners when stored preference differs from default',
+      () async {
     SharedPreferences.setMockInitialValues({'appearance.mode': 'dark'});
     final controller = AppearanceController();
     var notifyCount = 0;
@@ -68,10 +69,13 @@ void main() {
     await controller.load();
 
     expect(controller.mode, ThemeMode.dark);
-    expect(notifyCount, 1, reason: 'Consumers must be told to rebuild once the stored pref resolves');
+    expect(notifyCount, 1,
+        reason:
+            'Consumers must be told to rebuild once the stored pref resolves');
   });
 
-  test('load() does not notify when stored preference matches default', () async {
+  test('load() does not notify when stored preference matches default',
+      () async {
     // No stored value → parses to system (the initial _mode).
     final controller = AppearanceController();
     var notifyCount = 0;

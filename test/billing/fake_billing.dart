@@ -9,6 +9,18 @@ class FakeBillingBackend {
   final List<Uri> opened = [];
   bool openSucceeds = true;
 
+  /// Routes whose reply waits until the future completes.
+  final Map<String, Future<void>> holds = {};
+
+  /// Survives across providers made by [provider], like SharedPreferences
+  /// across a page load.
+  final MemoryPendingStore store = MemoryPendingStore();
+
+  /// Replies to [route] with a raw body (not wrapped in the envelope).
+  void onRaw(String route, int status, Object? body) {
+    routes[route] = (_) => RawApiResponse(status, body);
+  }
+
   void on(String route, int status, Object? data, {String? errorCode}) {
     routes[route] = (_) => RawApiResponse(
           status,
@@ -25,6 +37,8 @@ class FakeBillingBackend {
   Future<RawApiResponse> transport(String method, String path,
       {Object? data}) async {
     calls.add((method: method, path: path, body: data));
+    final hold = holds['$method $path'];
+    if (hold != null) await hold;
     final handler = routes['$method $path'];
     if (handler == null) {
       return const RawApiResponse(404, {
@@ -44,7 +58,11 @@ class FakeBillingBackend {
 
   BillingProvider provider(
           {Duration poll = const Duration(milliseconds: 20)}) =>
-      BillingProvider(api: api(), opener: opener, pollInterval: poll);
+      BillingProvider(
+          api: api(), opener: opener, store: store, pollInterval: poll);
+
+  int count(String route) =>
+      calls.where((c) => '${c.method} ${c.path}' == route).length;
 
   /// Plans, an empty club list and the given subscription.
   void standard(
@@ -108,3 +126,14 @@ Map<String, dynamic> clubJson({
       if (role == 'OWNER') 'joinCode': 'K7QX2MPA',
       'subscriptionActive': active,
     };
+
+class MemoryPendingStore extends PendingStore {
+  String? saved;
+
+  @override
+  Future<PendingPurchase?> load() async => PendingPurchase.decode(saved);
+
+  @override
+  Future<void> save(PendingPurchase? pending) async =>
+      saved = pending?.encode();
+}

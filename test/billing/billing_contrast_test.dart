@@ -33,7 +33,10 @@ void main() {
       expect(contrast(t.onBrand, t.brand), greaterThanOrEqualTo(4.5));
       // Outlined (secondary) button label: brand red where it is readable,
       // otherwise ink, as TregoButton picks.
-      final secondaryFg = contrast(t.brand, t.surface) >= 4.5 ? t.brand : t.ink;
+      final secondaryFg = contrast(t.brand, t.surface) >= 4.5 &&
+              contrast(t.brand, t.canvas) >= 4.5
+          ? t.brand
+          : t.ink;
       for (final bg in [t.surface, t.canvas]) {
         expect(contrast(secondaryFg, bg), greaterThanOrEqualTo(4.5),
             reason: 'secondary button on $bg');

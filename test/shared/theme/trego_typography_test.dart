@@ -21,13 +21,15 @@ void main() {
     });
 
     test('stat has tabular figures feature', () {
-      expect(typo.stat.fontFeatures, contains(const FontFeature.tabularFigures()));
+      expect(
+          typo.stat.fontFeatures, contains(const FontFeature.tabularFigures()));
       expect(typo.stat.fontSize, 24);
       expect(typo.stat.fontWeight, FontWeight.w900);
     });
 
     test('statLarge has tabular figures and size 44', () {
-      expect(typo.statLarge.fontFeatures, contains(const FontFeature.tabularFigures()));
+      expect(typo.statLarge.fontFeatures,
+          contains(const FontFeature.tabularFigures()));
       expect(typo.statLarge.fontSize, 44);
     });
 

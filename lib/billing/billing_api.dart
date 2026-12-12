@@ -84,10 +84,16 @@ class BillingApi {
         500, 'INVALID_RESPONSE', 'Unexpected response from server');
   }
 
+  static const _stripeHosts = {'checkout.stripe.com', 'billing.stripe.com'};
+
   Uri _url(dynamic data) {
     final raw = data is Map ? data['url'] as String? : null;
     final uri = raw == null ? null : Uri.tryParse(raw);
-    if (uri == null || uri.scheme != 'https') {
+    // Only Stripe's own hosted pages. A Stripe custom domain, if one is
+    // set up later, has to be added here.
+    if (uri == null ||
+        uri.scheme != 'https' ||
+        !_stripeHosts.contains(uri.host)) {
       throw const BillingException(
           500, 'INVALID_RESPONSE', 'Unexpected response from server');
     }
@@ -103,9 +109,12 @@ class BillingApi {
     }
     final body = response.body;
     final envelope = body is Map<String, dynamic> ? body : null;
-    if (response.statusCode >= 200 &&
-        response.statusCode < 300 &&
-        envelope?['success'] != false) {
+    final ok = response.statusCode >= 200 && response.statusCode < 300;
+    if (ok && envelope == null) {
+      throw BillingException(response.statusCode, 'INVALID_RESPONSE',
+          'Unexpected reply from the server');
+    }
+    if (ok && envelope?['success'] != false) {
       return envelope?['data'];
     }
     final error = envelope?['error'];

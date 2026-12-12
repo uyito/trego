@@ -108,4 +108,23 @@ void main() {
       'DELETE /clubs/club1/members/me',
     ]);
   });
+
+  test('a 2xx reply that is not the JSON envelope is rejected', () async {
+    final backend = FakeBillingBackend()
+      ..onRaw('GET /billing/subscription', 200, '{premium: true}');
+    await expectLater(
+        backend.api().subscription(),
+        throwsA(isA<BillingException>()
+            .having((e) => e.code, 'code', 'INVALID_RESPONSE')));
+  });
+
+  test('only Stripe pages are opened', () async {
+    final backend = FakeBillingBackend()
+      ..on('POST /billing/checkout', 200,
+          {'url': 'https://checkout.example.com/pay'});
+    await expectLater(
+        backend.api().startCheckout('INDIVIDUAL_PREMIUM'),
+        throwsA(isA<BillingException>()
+            .having((e) => e.code, 'code', 'INVALID_RESPONSE')));
+  });
 }

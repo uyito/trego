@@ -144,7 +144,7 @@ class _PlansScreenState extends State<PlansScreen> with WidgetsBindingObserver {
             _Constrained(
               child: _PendingBanner(
                 polling: billing.isPolling,
-                onCheck: billing.refresh,
+                onCheck: billing.checkPayment,
                 onCancel: billing.cancelPending,
               ),
             ),
@@ -398,6 +398,7 @@ class _StatusCard extends StatelessWidget {
                     const SizedBox(height: Space.sm),
                     TregoButton(
                         label: 'Update card',
+                        size: TregoButtonSize.lg,
                         onPressed: onManage,
                         variant: TregoButtonVariant.secondary),
                   ],
@@ -479,10 +480,12 @@ class _PendingBanner extends StatelessWidget {
               children: [
                 TregoButton(
                     label: 'Check again',
+                    size: TregoButtonSize.lg,
                     onPressed: onCheck,
                     variant: TregoButtonVariant.secondary),
                 TregoButton(
                     label: 'Stop waiting',
+                    size: TregoButtonSize.lg,
                     onPressed: onCancel,
                     variant: TregoButtonVariant.ghost),
               ],
@@ -692,7 +695,10 @@ class _LoadError extends StatelessWidget {
               Text(message,
                   textAlign: TextAlign.center, style: context.typo.body),
               const SizedBox(height: Space.lg),
-              TregoButton(label: 'Try again', onPressed: onRetry),
+              TregoButton(
+                  label: 'Try again',
+                  size: TregoButtonSize.lg,
+                  onPressed: onRetry),
             ],
           ),
         ),
@@ -707,8 +713,26 @@ class _InlineError extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(
             horizontal: Space.lg, vertical: Space.xs),
-        child: Text(message,
-            style: context.typo.bodySmall.copyWith(color: context.tokens.ink)),
+        // Announced when it appears; the icon marks it as an error without
+        // relying on colour alone (danger text is under 4.5:1 in light).
+        child: Semantics(
+          liveRegion: true,
+          container: true,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(
+                  child: Icon(Icons.error_outline,
+                      size: 18, color: context.tokens.danger)),
+              const SizedBox(width: Space.sm),
+              Expanded(
+                child: Text(message,
+                    style: context.typo.bodySmall
+                        .copyWith(color: context.tokens.ink)),
+              ),
+            ],
+          ),
+        ),
       );
 }
 

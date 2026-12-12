@@ -77,14 +77,15 @@ class _TregoAppState extends State<TregoApp> {
               context.read<NotificationsProvider>().clear();
             });
           }
-          // Drop the cached plan on sign-out so the next account starts clean.
-          if (!appState.isAuthenticated &&
-              context.read<BillingProvider>().loaded) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!context.mounted) return;
-              context.read<BillingProvider>().clear();
-            });
-          }
+          // The plan belongs to one account: a sign-out or a different
+          // user drops it, including any load still in flight.
+          final billingUid = appState.isAuthenticated
+              ? (appState.user?['uid'] as String?)
+              : null;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!context.mounted) return;
+            context.read<BillingProvider>().setUser(billingUid);
+          });
           // Register/unregister this device for push as auth flips.
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (appState.isAuthenticated) {

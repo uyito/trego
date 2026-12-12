@@ -290,4 +290,34 @@ void main() {
     final text = tester.widget<Text>(find.text('Manage billing'));
     expect(text.style?.color, const Color(0xFFFFFFFF));
   });
+
+  testWidgets('tap targets hold in the waiting and past-due states',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    backend.standard(subscription: {
+      ...individualJson,
+      'individual': {
+        ...(individualJson['individual'] as Map),
+        'status': 'past_due'
+      },
+    });
+    await pumpPlans(tester);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    handle.dispose();
+  });
+
+  testWidgets('tap targets hold while a payment is awaited', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpPlans(tester);
+    await tester.tap(find.text(r'Subscribe for $7.99/month'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Check again'), findsOneWidget);
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await tester.tap(find.text('Stop waiting'));
+    await tester.pumpAndSettle();
+    handle.dispose();
+  });
 }

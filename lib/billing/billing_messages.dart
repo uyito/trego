@@ -32,6 +32,15 @@ String billingErrorMessage(Object error) {
       return "Club owners can't leave their own club.";
     case 'AUTH_REQUIRED':
       return 'Please sign in again.';
+    case 'MEMBER_NOT_FOUND':
+      return "You're no longer in that club.";
+    case 'CLUB_ID_REQUIRED':
+    case 'INVALID_PLAN':
+      return "That plan couldn't be started. Please try again.";
+    case 'CHECKOUT_PENDING':
+      return 'Finish or stop the payment you started first.';
+    case 'INVALID_RESPONSE':
+      return 'Trego sent an unexpected reply. Please try again.';
     case 'EXT_002':
       return "The payment service didn't respond. Please try again.";
   }

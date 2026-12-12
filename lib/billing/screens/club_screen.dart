@@ -39,7 +39,13 @@ class _ClubScreenState extends State<ClubScreen> {
     }
   }
 
+  bool _dialogOpen = false;
+
+  /// Asks before a step that can't be taken back. A second tap while the
+  /// dialog is up, or while a step runs, does nothing.
   Future<bool> _confirm(String title, String body, String action) async {
+    if (_busy != null || _dialogOpen) return false;
+    _dialogOpen = true;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -55,7 +61,8 @@ class _ClubScreenState extends State<ClubScreen> {
         ],
       ),
     );
-    return ok ?? false;
+    _dialogOpen = false;
+    return (ok ?? false) && mounted;
   }
 
   @override
@@ -151,7 +158,7 @@ class _ClubScreenState extends State<ClubScreen> {
                         fullWidth: true,
                         loading: _busy == 'checkout',
                         onPressed:
-                            price?.available == false || waitingForThisClub
+                            price?.available == false || billing.awaitingPayment
                                 ? null
                                 : () => _run(
                                     'checkout',
@@ -195,6 +202,7 @@ class _ClubScreenState extends State<ClubScreen> {
                     const SizedBox(height: Space.sm),
                     TregoButton(
                       label: 'Change code',
+                      size: TregoButtonSize.lg,
                       variant: TregoButtonVariant.ghost,
                       loading: _busy == 'rotate',
                       onPressed: () async {
@@ -228,7 +236,13 @@ class _ClubScreenState extends State<ClubScreen> {
                               : 'You can rejoin with a new code.',
                           'Leave',
                         );
-                        if (!ok || uid == null || !context.mounted) return;
+                        if (!ok || !context.mounted) return;
+                        if (uid == null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content: Text('Please sign in again.')));
+                          return;
+                        }
                         final navigator = Navigator.of(context);
                         await _run('leave', () async {
                           await billing.leaveClub(club.id, uid);
@@ -266,12 +280,21 @@ class _JoinCode extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: SelectableText(
-              code,
-              style: context.typo.title.copyWith(
-                  letterSpacing: 3,
-                  fontFeatures: const [FontFeature.tabularFigures()]),
-              semanticsLabel: 'Join code ${code.split('').join(' ')}',
+            // 48 high: the text can be long-pressed to select it.
+            child: MergeSemantics(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: SelectableText(
+                    code,
+                    style: context.typo.title.copyWith(
+                        letterSpacing: 3,
+                        fontFeatures: const [FontFeature.tabularFigures()]),
+                    semanticsLabel: 'Join code ${code.split('').join(' ')}',
+                  ),
+                ),
+              ),
             ),
           ),
           IconButton(
