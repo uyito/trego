@@ -92,7 +92,7 @@ void main() {
       final comments = await service.getComments('p1');
 
       expect(api.lastMethod, 'GET');
-      expect(api.lastPath, '/api/social/posts/p1/comments');
+      expect(api.lastPath, '/social/posts/p1/comments');
       expect(comments, hasLength(2));
       expect(comments.first['content'], 'nice');
     });
@@ -115,7 +115,7 @@ void main() {
       final ok = await service.reportPost('p1', 'spam');
 
       expect(api.lastMethod, 'POST');
-      expect(api.lastPath, '/api/social/posts/p1/report');
+      expect(api.lastPath, '/social/posts/p1/report');
       expect(api.lastData, {'reason': 'spam'});
       expect(ok, isTrue);
     });
@@ -136,7 +136,7 @@ void main() {
       final post = await service.updatePost('p1', 'edited');
 
       expect(api.lastMethod, 'PATCH');
-      expect(api.lastPath, '/api/social/posts/p1');
+      expect(api.lastPath, '/social/posts/p1');
       expect(api.lastData, {'content': 'edited'});
       expect(post?['content'], 'edited');
     });
@@ -154,7 +154,7 @@ void main() {
       final ok = await service.deletePost('p1');
 
       expect(api.lastMethod, 'DELETE');
-      expect(api.lastPath, '/api/social/posts/p1');
+      expect(api.lastPath, '/social/posts/p1');
       expect(ok, isTrue);
     });
 
@@ -171,7 +171,7 @@ void main() {
       final ok = await service.sendFriendRequest('bob@x.com', message: 'hi');
 
       expect(api.lastMethod, 'POST');
-      expect(api.lastPath, '/api/social/friends/request');
+      expect(api.lastPath, '/social/friends/request');
       expect(api.lastData, {'identifier': 'bob@x.com', 'message': 'hi'});
       expect(ok, isTrue);
     });
@@ -189,7 +189,7 @@ void main() {
       final ok = await service.cancelFriendRequest('r1');
 
       expect(api.lastMethod, 'DELETE');
-      expect(api.lastPath, '/api/social/friends/request/r1');
+      expect(api.lastPath, '/social/friends/request/r1');
       expect(ok, isTrue);
     });
   });
@@ -201,7 +201,7 @@ void main() {
       final ok = await service.unfriend('bob-uid');
 
       expect(api.lastMethod, 'DELETE');
-      expect(api.lastPath, '/api/social/friends/bob-uid');
+      expect(api.lastPath, '/social/friends/bob-uid');
       expect(ok, isTrue);
     });
 
@@ -224,7 +224,7 @@ void main() {
       final result = await service.fetchNotifications();
 
       expect(api.lastMethod, 'GET');
-      expect(api.lastPath, '/api/social/notifications');
+      expect(api.lastPath, '/social/notifications');
       expect(result.items, hasLength(1));
       expect(result.unreadCount, 1);
     });
@@ -239,7 +239,7 @@ void main() {
     test('getUnreadNotificationCount hits unread-count endpoint', () async {
       api.response = {'success': true, 'unreadCount': 4};
       final count = await service.getUnreadNotificationCount();
-      expect(api.lastPath, '/api/social/notifications/unread-count');
+      expect(api.lastPath, '/social/notifications/unread-count');
       expect(count, 4);
     });
 
@@ -247,7 +247,7 @@ void main() {
       api.response = {'success': true};
       final ok = await service.markAllNotificationsRead();
       expect(api.lastMethod, 'PUT');
-      expect(api.lastPath, '/api/social/notifications/read-all');
+      expect(api.lastPath, '/social/notifications/read-all');
       expect(ok, isTrue);
     });
 
@@ -255,7 +255,7 @@ void main() {
       api.response = {'success': true};
       final ok = await service.deleteNotification('n1');
       expect(api.lastMethod, 'DELETE');
-      expect(api.lastPath, '/api/social/notifications/n1');
+      expect(api.lastPath, '/social/notifications/n1');
       expect(ok, isTrue);
     });
   });

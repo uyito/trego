@@ -1,5 +1,5 @@
-import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -10,9 +10,17 @@ class EnhancedApiClient {
   String? _authToken;
   bool _isOnline = true;
   
-  static const String baseUrl = kDebugMode 
-      ? 'https://unfaceted-spissatus-neely.ngrok-free.app/api'
-      : 'https://api.trego.app';
+  /// Backend base URL, including the `/api` context path, so service paths
+  /// are written without it (e.g. `/social/friends`).
+  ///
+  /// Override per build with `--dart-define=API_BASE_URL=https://host/api`
+  /// (for example a local or ngrok backend while developing). The default is
+  /// the live Render service, since api.trego.app is not confirmed to point
+  /// at it yet.
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://trego-backend.onrender.com/api',
+  );
 
   EnhancedApiClient._() {
     _dio = Dio(BaseOptions(
@@ -39,13 +47,17 @@ class EnhancedApiClient {
     // Request interceptor
     _dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
-        // Add auth token
-        if (_authToken != null) {
-          options.headers['Authorization'] = 'Bearer $_authToken';
+        // Prefer a fresh Firebase ID token (the SDK refreshes it before it
+        // expires; the backend verifies it and syncs the user). Fall back to
+        // the token stored after sign-in when no Firebase user is present.
+        final bearer = await _currentBearerToken();
+        if (bearer != null) {
+          options.headers['Authorization'] = 'Bearer $bearer';
         }
         
-        // Add platform headers
-        options.headers['X-Platform'] = Platform.operatingSystem;
+        // Add platform headers. dart:io's Platform throws on web builds.
+        options.headers['X-Platform'] =
+            kIsWeb ? 'web' : defaultTargetPlatform.name;
         options.headers['X-App-Version'] = '1.0.0';
         
         if (kDebugMode) {
@@ -343,6 +355,19 @@ class EnhancedApiClient {
   }
 
   // Auth token management
+  Future<String?> _currentBearerToken() async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        final idToken = await user.getIdToken();
+        if (idToken != null && idToken.isNotEmpty) return idToken;
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Could not read Firebase ID token: $e');
+    }
+    return _authToken;
+  }
+
   Future<void> setAuthToken(String token) async {
     _authToken = token;
     final prefs = await SharedPreferences.getInstance();

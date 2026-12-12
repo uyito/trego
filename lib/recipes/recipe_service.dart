@@ -250,7 +250,7 @@ class RecipeService {
   // Analyze nutrition using backend API
   Future<Map<String, dynamic>?> analyzeNutrition(String foodText) async {
     try {
-      final response = await _apiClient.post('/api/recipes/analyze-nutrition', data: {
+      final response = await _apiClient.post('/recipes/analyze-nutrition', data: {
         'foodText': foodText,
       });
       
@@ -267,7 +267,7 @@ class RecipeService {
   // Get usage statistics from backend
   Future<Map<String, dynamic>?> getUsageStats() async {
     try {
-      final response = await _apiClient.get('/api/recipes/usage');
+      final response = await _apiClient.get('/recipes/usage');
       
       if (response.data['success'] == true) {
         return response.data['usage'];

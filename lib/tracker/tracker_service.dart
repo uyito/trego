@@ -17,7 +17,7 @@ class TrackerService {
     String? notes,
   }) async {
     try {
-      final response = await _apiClient.post('/api/tracker/daily-log', data: {
+      final response = await _apiClient.post('/tracker/daily-log', data: {
         'date': date,
         'calories': calories,
         'water': water,
@@ -46,7 +46,7 @@ class TrackerService {
     String? notes,
   }) async {
     try {
-      final response = await _apiClient.post('/api/tracker/runs', data: {
+      final response = await _apiClient.post('/tracker/runs', data: {
         'distance': distance,
         'duration': duration,
         'calories': calories,
@@ -69,7 +69,7 @@ class TrackerService {
       final queryParams = <String, dynamic>{};
       if (date != null) queryParams['date'] = date;
       
-      final response = await _apiClient.get('/api/tracker/weekly-summary', 
+      final response = await _apiClient.get('/tracker/weekly-summary', 
           queryParameters: queryParams);
       
       if (response.data['success'] == true) {
@@ -85,7 +85,7 @@ class TrackerService {
   // Get dashboard data from backend API
   Future<Map<String, dynamic>?> getDashboardFromAPI() async {
     try {
-      final response = await _apiClient.get('/api/tracker/dashboard');
+      final response = await _apiClient.get('/tracker/dashboard');
       
       if (response.data['success'] == true) {
         return response.data['data'];
