@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'trego_text_link.dart' show contrastRatio;
 import '../../shared/theme/context_tokens.dart';
 import '../../shared/theme/trego_tokens.dart';
 
@@ -108,8 +109,8 @@ class TregoButton extends StatelessWidget {
         // Brand red text is too faint on the dark theme's backgrounds
         // (under WCAG AA's 4.5:1), so there the label uses ink and the
         // red border carries the brand.
-        final readable = _contrast(t.brand, t.surface) >= 4.5 &&
-            _contrast(t.brand, t.canvas) >= 4.5;
+        final readable = contrastRatio(t.brand, t.surface) >= 4.5 &&
+            contrastRatio(t.brand, t.canvas) >= 4.5;
         final fg = readable ? t.brand : t.ink;
         return _ButtonColors(bg: Colors.transparent, fg: fg, border: t.brand);
       case TregoButtonVariant.ghost:
@@ -120,11 +121,6 @@ class TregoButton extends StatelessWidget {
   }
 }
 
-double _contrast(Color a, Color b) {
-  final la = a.computeLuminance(), lb = b.computeLuminance();
-  final hi = la > lb ? la : lb, lo = la > lb ? lb : la;
-  return (hi + 0.05) / (lo + 0.05);
-}
 
 class _ButtonColors {
   final Color bg;

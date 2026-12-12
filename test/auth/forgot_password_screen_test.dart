@@ -162,23 +162,44 @@ void main() {
     expect(result, 'ada@example.com');
   });
 
+  Future<void> expectGuidelines(WidgetTester tester) async {
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+  }
+
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
-    testWidgets('meets tap target, label and contrast guidelines (${mode.name})', (tester) async {
+    testWidgets('form with a field error meets accessibility guidelines (${mode.name})', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpScreen(tester, initialEmail: 'not-an-email', mode: mode);
+      await tester.tap(find.text('Send reset link'));
+      await tester.pumpAndSettle();
+      expect(find.text('Please enter a valid email'), findsOneWidget);
+      await expectGuidelines(tester);
+      expect(find.bySemanticsLabel('Reset password'), findsOneWidget);
+      expect(tester.getSemantics(find.text('Reset password')).flagsCollection.isHeader, isTrue);
+      handle.dispose();
+    });
+
+    testWidgets('form with a send error meets accessibility guidelines (${mode.name})', (tester) async {
       final handle = tester.ensureSemantics();
       await pumpScreen(tester, initialEmail: 'ada@example.com', mode: mode,
           onSend: (_) => throw FirebaseAuthException(code: 'too-many-requests'));
       await tester.tap(find.text('Send reset link'));
       await tester.pumpAndSettle();
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      expect(find.textContaining('Too many attempts'), findsOneWidget);
+      await expectGuidelines(tester);
+      handle.dispose();
+    });
 
+    testWidgets('confirmation meets accessibility guidelines (${mode.name})', (tester) async {
+      final handle = tester.ensureSemantics();
       await pumpScreen(tester, initialEmail: 'ada@example.com', mode: mode);
       await tester.tap(find.text('Send reset link'));
       await tester.pumpAndSettle();
-      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      expect(find.text('Check your email'), findsOneWidget);
+      await expectGuidelines(tester);
+      expect(tester.getSemantics(find.text('Check your email')).flagsCollection.isHeader, isTrue);
       handle.dispose();
     });
   }

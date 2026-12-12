@@ -69,10 +69,14 @@ class TregoAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   Widget _buildLeading(BuildContext context) {
     if (title != null) {
-      return Text(title!,
-          style: context.typo.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis);
+      return Semantics(
+        header: true,
+        namesRoute: true,
+        child: Text(title!,
+            style: context.typo.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis),
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

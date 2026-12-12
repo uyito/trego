@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trego/auth/auth_form.dart';
 import 'package:trego/auth/auth_service.dart';
 import 'package:trego/auth/login_screen.dart';
 import 'package:trego/auth/social_sign_in_buttons.dart';
@@ -79,15 +80,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     icon: Icons.email_outlined,
                   ),
                   keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
-                    }
-                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-                      return 'Please enter a valid email';
-                    }
-                    return null;
-                  },
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  autofillHints: const [AutofillHints.email],
+                  validator: validateEmail,
                 ),
                 const SizedBox(height: Space.lg),
 

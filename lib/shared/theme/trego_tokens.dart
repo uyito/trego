@@ -70,7 +70,7 @@ class TregoTokens extends ThemeExtension<TregoTokens> {
     ink: Color(0xFF111111),
     inkMuted: Color(0xFF6B7280),
     inkFaint: Color(0xFF9CA3AF),
-    danger: Color(0xFFE53935),
+    danger: Color(0xFFD32F2F), // 4.77:1 on the light canvas (WCAG AA for text)
     onDanger: Color(0xFFFFFFFF),
   );
 

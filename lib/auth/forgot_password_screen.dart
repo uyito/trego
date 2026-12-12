@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:trego/auth/auth_form.dart';
@@ -43,9 +44,10 @@ class ForgotPasswordScreen extends StatefulWidget {
           return 'No connection. Check your internet and try again.';
       }
     }
-    debugPrint('Password reset failed: $e');
-    return 'We couldn\'t send the email. Please try again.';
+    return genericError;
   }
+
+  static const genericError = 'We couldn\'t send the email. Please try again.';
 
   @override
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
@@ -55,8 +57,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _emailController =
       TextEditingController(text: widget.initialEmail?.trim() ?? '');
-  late final Future<void> Function(String email) _send =
-      widget.sendReset ?? AuthService().resetPassword;
+  late final AuthService _authService = AuthService();
+  Future<void> Function(String email) get _send =>
+      widget.sendReset ?? _authService.resetPassword;
   bool _sending = false;
   String? _sentTo;
   String? _error;
@@ -80,6 +83,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       await _send(email);
     } catch (e) {
       error = ForgotPasswordScreen.messageFor(e);
+      if (error == ForgotPasswordScreen.genericError) debugPrint('Password reset failed: $e');
     }
     if (!mounted) return;
     setState(() {
@@ -90,6 +94,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         _error = error;
       }
     });
+    // Android reads the live regions below; iOS and web don't announce a
+    // region that appears already filled, so announce there instead.
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) return;
     SemanticsService.sendAnnouncement(
       View.of(context),
       error ?? 'Check your email. If an account exists for $email, we\'ve sent a reset link.',

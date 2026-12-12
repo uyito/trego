@@ -42,6 +42,6 @@ InputDecoration authInputDecoration(
     focusedBorder: border(tokens.brand),
     errorBorder: border(tokens.danger),
     focusedErrorBorder: border(tokens.danger),
-    errorStyle: context.typo.bodySmall.copyWith(color: tokens.danger),
+    errorStyle: context.typo.body.copyWith(color: tokens.danger),
   );
 }
