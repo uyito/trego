@@ -50,9 +50,14 @@ class TregoButton extends StatelessWidget {
                 Icon(leadingIcon, size: 16, color: colors.fg),
                 const SizedBox(width: 6),
               ],
-              Text(
-                label,
-                style: context.typo.button.copyWith(color: colors.fg),
+              // Flexible so long labels at large text sizes wrap instead
+              // of overflowing; the button grows to fit.
+              Flexible(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: context.typo.button.copyWith(color: colors.fg),
+                ),
               ),
             ],
           );
@@ -71,18 +76,17 @@ class TregoButton extends StatelessWidget {
           onTap: enabled ? onPressed : null,
           borderRadius: BorderRadius.circular(Radii.button),
           child: Container(
-            height: height,
-            padding: const EdgeInsets.symmetric(horizontal: Space.xl),
-            alignment: Alignment.center,
-            child: content,
+            constraints: BoxConstraints(minHeight: height),
+            padding: const EdgeInsets.symmetric(horizontal: Space.xl, vertical: Space.sm),
+            // Fills the width it is given, as before, and grows taller
+            // than [height] only when the label wraps.
+            child: Center(heightFactor: 1, child: content),
           ),
         ),
       ),
     );
 
-    return fullWidth
-        ? SizedBox(width: double.infinity, height: height, child: child)
-        : SizedBox(height: height, child: child);
+    return fullWidth ? SizedBox(width: double.infinity, child: child) : child;
   }
 
   _ButtonColors _colors(TregoTokens t) {

@@ -45,6 +45,13 @@ class TregoAppBar extends StatelessWidget implements PreferredSizeWidget {
                 padding: const EdgeInsets.symmetric(horizontal: Space.lg),
                 child: Row(
                   children: [
+                    // Pushed screens get a back button; on web and desktop
+                    // there is no system back gesture to fall back on.
+                    if (ModalRoute.of(context)?.impliesAppBarDismissal ?? false)
+                      Padding(
+                        padding: const EdgeInsets.only(right: Space.xs),
+                        child: BackButton(color: tokens.ink),
+                      ),
                     Expanded(child: _buildLeading(context)),
                     if (trailing != null)
                       Row(mainAxisSize: MainAxisSize.min, children: trailing!),

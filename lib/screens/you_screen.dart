@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../achievements/achievements_screen.dart';
+import '../billing/screens/plans_screen.dart';
 import '../metrics/metrics_models.dart';
 import '../metrics/metrics_provider.dart';
 import '../providers/app_state_provider.dart';
@@ -42,6 +43,11 @@ class YouScreen extends StatelessWidget {
             onTap: () => _push(context, const AchievementsScreen()),
           ),
           const _SectionLabel(label: 'Account'),
+          _Row(
+            icon: Icons.workspace_premium_outlined,
+            title: 'Plan & billing',
+            onTap: () => _push(context, const PlansScreen()),
+          ),
           _Row(
             icon: Icons.alternate_email,
             title: 'Username',

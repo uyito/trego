@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../achievements/achievements_screen.dart';
+import '../billing/premium_gate.dart';
 import 'screens/enhanced_recommendations_screen.dart';
 import '../analytics/advanced_analytics_dashboard.dart';
 import '../shared/theme/context_tokens.dart';
@@ -59,7 +60,10 @@ class _ForYouHubState extends State<ForYouHub> with TickerProviderStateMixin {
       body: TabBarView(
         controller: _tabController,
         children: const [
-          EnhancedRecommendationsScreen(),
+          PremiumGate(
+            feature: 'AI recommendations',
+            child: EnhancedRecommendationsScreen(),
+          ),
           AchievementsScreen(),
           AdvancedAnalyticsDashboard(),
         ],

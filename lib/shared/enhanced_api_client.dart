@@ -10,9 +10,15 @@ class EnhancedApiClient {
   String? _authToken;
   bool _isOnline = true;
   
-  static const String baseUrl = kDebugMode 
-      ? 'https://unfaceted-spissatus-neely.ngrok-free.app/api'
-      : 'https://api.trego.app';
+  /// Backend base URL, including the `/api` context path every backend
+  /// route lives under. Override at build time with
+  /// `--dart-define=API_BASE_URL=https://host/api`.
+  static const String baseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: kDebugMode
+        ? 'https://unfaceted-spissatus-neely.ngrok-free.app/api'
+        : 'https://api.trego.app/api',
+  );
 
   EnhancedApiClient._() {
     _dio = Dio(BaseOptions(
@@ -45,7 +51,8 @@ class EnhancedApiClient {
         }
         
         // Add platform headers
-        options.headers['X-Platform'] = Platform.operatingSystem;
+        // dart:io's Platform throws on web, which would fail every request.
+        options.headers['X-Platform'] = kIsWeb ? 'web' : Platform.operatingSystem;
         options.headers['X-App-Version'] = '1.0.0';
         
         if (kDebugMode) {
@@ -313,6 +320,25 @@ class EnhancedApiClient {
     }
   }
 
+  /// Sends a request and returns the HTTP status and decoded body as they
+  /// came back, without the offline queue, cache or error mapping of the
+  /// other methods. For callers that act on exact status codes and error
+  /// codes (billing). Throws [DioException] only when no response arrived.
+  Future<RawApiResponse> send(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    final response = await _dio.request<dynamic>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: Options(method: method, validateStatus: (_) => true),
+    );
+    return RawApiResponse(response.statusCode ?? 0, response.data);
+  }
+
   // Auth token management
   Future<void> setAuthToken(String token) async {
     _authToken = token;
@@ -342,6 +368,15 @@ class EnhancedApiClient {
   }
 
   bool get isOnline => _isOnline;
+}
+
+/// Status code and decoded body of a response, as returned by
+/// [EnhancedApiClient.send].
+class RawApiResponse {
+  final int statusCode;
+  final dynamic body;
+
+  const RawApiResponse(this.statusCode, this.body);
 }
 
 // Enhanced response wrapper
