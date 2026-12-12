@@ -31,8 +31,20 @@ class AuthService {
     });
   }
 
+  // One sync at a time: sign-in fires the auth-state listener and the
+  // explicit call below together, and both would otherwise hit /auth/login.
+  Future<void>? _syncInFlight;
+
   // Sync Firebase user with backend using login endpoint
-  Future<void> _syncWithBackend() async {
+  // [fresh] waits for any sync already running, then syncs again, for when
+  // the profile changed after that sync started (sign-up sets the name).
+  Future<void> _syncWithBackend({bool fresh = false}) async {
+    if (fresh && _syncInFlight != null) await _syncInFlight;
+    return _syncInFlight ??=
+        _doSyncWithBackend().whenComplete(() => _syncInFlight = null);
+  }
+
+  Future<void> _doSyncWithBackend() async {
     try {
       final user = _auth.currentUser;
       if (user == null) return;
@@ -78,6 +90,8 @@ class AuthService {
       // Update Firebase profile
       if (result.user != null) {
         await result.user!.updateDisplayName(name);
+        // Refresh the ID token so the backend sees the new name.
+        await result.user!.getIdToken(true);
         
         // Create user profile in Firestore
         // merge: the doc may already exist if the backend synced first.
@@ -89,7 +103,7 @@ class AuthService {
         }, SetOptions(merge: true));
 
         // Sync with backend to get JWT token
-        await _syncWithBackend();
+        await _syncWithBackend(fresh: true);
       }
 
       return result;
