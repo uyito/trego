@@ -6,6 +6,10 @@ import 'package:trego/metrics/metrics_models.dart';
 import 'package:trego/metrics/metrics_provider.dart';
 import 'package:trego/providers/app_state_provider.dart';
 import 'package:trego/screens/you_screen.dart';
+import 'package:trego/billing/billing_provider.dart';
+import 'package:trego/billing/screens/plans_screen.dart';
+
+import '../billing/fake_billing.dart';
 
 import '../helpers/test_app.dart';
 
@@ -64,6 +68,9 @@ Widget _wrap(Widget child, {MetricsProvider? metrics, Map<String, dynamic>? user
       ),
       child: MultiProvider(
         providers: [
+          ChangeNotifierProvider<BillingProvider>(
+            create: (_) => (FakeBillingBackend()..standard()).provider(),
+          ),
           ChangeNotifierProvider<MetricsProvider>.value(
             value: metrics ?? MetricsProvider(client: _FakeMetricsApi()),
           ),
@@ -111,5 +118,23 @@ void main() {
     expect(find.text('TDEE Calculator'), findsNothing);
     expect(find.text('For You'), findsNothing);
     expect(find.text('Run History'), findsNothing);
+  });
+
+  testWidgets('Plan & billing opens the plans screen', (tester) async {
+    tester.view.physicalSize = const Size(400, 1400);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(_wrap(const YouScreen()));
+    await tester.pump();
+    await tester.tap(find.text('Plan & billing'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlansScreen), findsOneWidget);
+    expect(find.text("You're on the free plan"), findsOneWidget);
+    expect(find.byType(BackButton), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(PlansScreen), findsNothing);
   });
 }

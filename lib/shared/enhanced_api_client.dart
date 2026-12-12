@@ -66,6 +66,12 @@ class EnhancedApiClient {
       },
       
       onError: (error, handler) async {
+        // send(): no retry (a resent POST can create twice) and no cached
+        // reply standing in for a live answer.
+        if (error.requestOptions.extra[_rawKey] == true) {
+          handler.next(error);
+          return;
+        }
         if (kDebugMode) {
           debugPrint('❌ ERROR: ${error.message}');
           debugPrint('URL: ${error.requestOptions.path}');
@@ -264,6 +270,29 @@ class EnhancedApiClient {
     }
   }
 
+  /// Sends a request and returns the HTTP status and decoded body as they
+  /// came back: no offline queue, no retry, no response cache and no error
+  /// mapping (the auth header is still added). For callers that act on exact status codes and error
+  /// codes (billing). Throws [DioException] only when no response arrived.
+  Future<RawApiResponse> send(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    final response = await _dio.request<dynamic>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: Options(
+        method: method,
+        validateStatus: (_) => true,
+        extra: const {_rawKey: true},
+      ),
+    );
+    return RawApiResponse(response.statusCode ?? 0, response.data);
+  }
+
   ApiResponse<T> _handleDioError<T>(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout:
@@ -344,6 +373,15 @@ class EnhancedApiClient {
   bool get isOnline => _isOnline;
 }
 
+/// Status code and decoded body of a response, as returned by
+/// [EnhancedApiClient.send].
+class RawApiResponse {
+  final int statusCode;
+  final dynamic body;
+
+  const RawApiResponse(this.statusCode, this.body);
+}
+
 // Enhanced response wrapper
 class ApiResponse<T> {
   final bool isSuccess;
@@ -364,12 +402,17 @@ enum ApiErrorType {
   unknown,
 }
 
+/// Marks requests made by [EnhancedApiClient.send].
+const _rawKey = 'trego.raw';
+
 // Cache interceptor for offline support
 class CacheInterceptor extends Interceptor {
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) async {
-    // Cache GET responses
-    if (response.requestOptions.method == 'GET' && response.statusCode == 200) {
+    // Cache GET responses, except send()'s (billing and club data).
+    if (response.requestOptions.method == 'GET' &&
+        response.statusCode == 200 &&
+        response.requestOptions.extra[_rawKey] != true) {
       try {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('cache_${response.requestOptions.path}', response.data.toString());
