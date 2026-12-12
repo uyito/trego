@@ -11,7 +11,7 @@ class SocialService {
   /// resolves it to a user and creates the request.
   Future<bool> sendFriendRequest(String identifier, {String? message}) async {
     try {
-      final response = await _apiClient.post('/api/social/friends/request', data: {
+      final response = await _apiClient.post('/social/friends/request', data: {
         'identifier': identifier,
         'message': message,
       });
@@ -25,7 +25,7 @@ class SocialService {
 
   Future<bool> cancelFriendRequest(String requestId) async {
     try {
-      final response = await _apiClient.delete('/api/social/friends/request/$requestId');
+      final response = await _apiClient.delete('/social/friends/request/$requestId');
 
       return response.data['success'] == true;
     } catch (e) {
@@ -36,7 +36,7 @@ class SocialService {
 
   Future<bool> unfriend(String friendUid) async {
     try {
-      final response = await _apiClient.delete('/api/social/friends/$friendUid');
+      final response = await _apiClient.delete('/social/friends/$friendUid');
 
       return response.data['success'] == true;
     } catch (e) {
@@ -47,7 +47,7 @@ class SocialService {
 
   Future<bool> respondToFriendRequest(String requestId, bool accept) async {
     try {
-      final response = await _apiClient.put('/api/social/friends/respond', data: {
+      final response = await _apiClient.put('/social/friends/respond', data: {
         'requestId': requestId,
         'accept': accept,
       });
@@ -61,7 +61,7 @@ class SocialService {
 
   Future<List<Map<String, dynamic>>> getFriends() async {
     try {
-      final response = await _apiClient.get('/api/social/friends');
+      final response = await _apiClient.get('/social/friends');
       
       if (response.data['success'] == true) {
         return List<Map<String, dynamic>>.from(response.data['friends']);
@@ -75,7 +75,7 @@ class SocialService {
 
   Future<List<Map<String, dynamic>>> getFriendRequests() async {
     try {
-      final response = await _apiClient.get('/api/social/friends/requests');
+      final response = await _apiClient.get('/social/friends/requests');
       
       if (response.data['success'] == true) {
         return List<Map<String, dynamic>>.from(response.data['requests']);
@@ -98,7 +98,7 @@ class SocialService {
     int? maxParticipants,
   }) async {
     try {
-      final response = await _apiClient.post('/api/social/challenges', data: {
+      final response = await _apiClient.post('/social/challenges', data: {
         'title': title,
         'description': description,
         'type': type,
@@ -123,7 +123,7 @@ class SocialService {
       final queryParams = <String, dynamic>{};
       if (isPublic != null) queryParams['isPublic'] = isPublic.toString();
       
-      final response = await _apiClient.get('/api/social/challenges', 
+      final response = await _apiClient.get('/social/challenges', 
           queryParameters: queryParams);
       
       if (response.data['success'] == true) {
@@ -138,7 +138,7 @@ class SocialService {
 
   Future<bool> joinChallenge(String challengeId) async {
     try {
-      final response = await _apiClient.post('/api/social/challenges/$challengeId/join');
+      final response = await _apiClient.post('/social/challenges/$challengeId/join');
       
       return response.data['success'] == true;
     } catch (e) {
@@ -149,7 +149,7 @@ class SocialService {
 
   Future<bool> leaveChallenge(String challengeId) async {
     try {
-      final response = await _apiClient.post('/api/social/challenges/$challengeId/leave');
+      final response = await _apiClient.post('/social/challenges/$challengeId/leave');
       
       return response.data['success'] == true;
     } catch (e) {
@@ -166,7 +166,7 @@ class SocialService {
     String visibility = 'friends',
   }) async {
     try {
-      final response = await _apiClient.post('/api/social/posts', data: {
+      final response = await _apiClient.post('/social/posts', data: {
         'content': content,
         'type': type,
         'attachments': attachments ?? [],
@@ -190,7 +190,7 @@ class SocialService {
       };
       if (offset != null) queryParams['offset'] = offset.toString();
       
-      final response = await _apiClient.get('/api/social/posts/feed', 
+      final response = await _apiClient.get('/social/posts/feed', 
           queryParameters: queryParams);
       
       if (response.data['success'] == true) {
@@ -205,7 +205,7 @@ class SocialService {
 
   Future<bool> likePost(String postId) async {
     try {
-      final response = await _apiClient.post('/api/social/posts/$postId/like');
+      final response = await _apiClient.post('/social/posts/$postId/like');
       
       return response.data['success'] == true;
     } catch (e) {
@@ -216,7 +216,7 @@ class SocialService {
 
   Future<bool> commentOnPost(String postId, String content) async {
     try {
-      final response = await _apiClient.post('/api/social/posts/$postId/comment', data: {
+      final response = await _apiClient.post('/social/posts/$postId/comment', data: {
         'content': content,
       });
 
@@ -229,7 +229,7 @@ class SocialService {
 
   Future<List<Map<String, dynamic>>> getComments(String postId) async {
     try {
-      final response = await _apiClient.get('/api/social/posts/$postId/comments');
+      final response = await _apiClient.get('/social/posts/$postId/comments');
 
       if (response.data['success'] == true) {
         return List<Map<String, dynamic>>.from(response.data['comments']);
@@ -243,7 +243,7 @@ class SocialService {
 
   Future<bool> reportPost(String postId, String reason) async {
     try {
-      final response = await _apiClient.post('/api/social/posts/$postId/report', data: {
+      final response = await _apiClient.post('/social/posts/$postId/report', data: {
         'reason': reason,
       });
 
@@ -256,7 +256,7 @@ class SocialService {
 
   Future<Map<String, dynamic>?> updatePost(String postId, String content) async {
     try {
-      final response = await _apiClient.patch('/api/social/posts/$postId', data: {
+      final response = await _apiClient.patch('/social/posts/$postId', data: {
         'content': content,
       });
 
@@ -272,7 +272,7 @@ class SocialService {
 
   Future<bool> deletePost(String postId) async {
     try {
-      final response = await _apiClient.delete('/api/social/posts/$postId');
+      final response = await _apiClient.delete('/social/posts/$postId');
 
       return response.data['success'] == true;
     } catch (e) {
@@ -287,7 +287,7 @@ class SocialService {
       final queryParams = <String, dynamic>{};
       if (markAsRead) queryParams['markAsRead'] = 'true';
       
-      final response = await _apiClient.get('/api/social/notifications', 
+      final response = await _apiClient.get('/social/notifications', 
           queryParameters: queryParams);
       
       if (response.data['success'] == true) {
@@ -302,7 +302,7 @@ class SocialService {
 
   Future<bool> markNotificationAsRead(String notificationId) async {
     try {
-      final response = await _apiClient.put('/api/social/notifications/$notificationId/read');
+      final response = await _apiClient.put('/social/notifications/$notificationId/read');
 
       return response.data['success'] == true;
     } catch (e) {
@@ -315,7 +315,7 @@ class SocialService {
   Future<({List<Map<String, dynamic>> items, int unreadCount})>
       fetchNotifications({int limit = 50}) async {
     try {
-      final response = await _apiClient.get('/api/social/notifications',
+      final response = await _apiClient.get('/social/notifications',
           queryParameters: {'limit': limit.toString()});
 
       if (response.data['success'] == true) {
@@ -332,7 +332,7 @@ class SocialService {
   /// Lightweight unread-count fetch for the badge.
   Future<int> getUnreadNotificationCount() async {
     try {
-      final response = await _apiClient.get('/api/social/notifications/unread-count');
+      final response = await _apiClient.get('/social/notifications/unread-count');
       if (response.data['success'] == true) {
         return (response.data['unreadCount'] as num?)?.toInt() ?? 0;
       }
@@ -344,7 +344,7 @@ class SocialService {
 
   Future<bool> markAllNotificationsRead() async {
     try {
-      final response = await _apiClient.put('/api/social/notifications/read-all');
+      final response = await _apiClient.put('/social/notifications/read-all');
       return response.data['success'] == true;
     } catch (e) {
       print('Mark all notifications read failed: $e');
@@ -354,7 +354,7 @@ class SocialService {
 
   Future<bool> deleteNotification(String notificationId) async {
     try {
-      final response = await _apiClient.delete('/api/social/notifications/$notificationId');
+      final response = await _apiClient.delete('/social/notifications/$notificationId');
       return response.data['success'] == true;
     } catch (e) {
       print('Delete notification failed: $e');

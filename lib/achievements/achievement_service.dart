@@ -9,7 +9,7 @@ class AchievementService {
   // Get user achievements from backend API
   Future<Map<String, dynamic>?> getUserAchievementsFromAPI() async {
     try {
-      final response = await _apiClient.get('/api/achievements');
+      final response = await _apiClient.get('/achievements');
       
       if (response.data['success'] == true) {
         return response.data['data'];
@@ -24,7 +24,7 @@ class AchievementService {
   // Check for new achievements using backend API
   Future<List<Map<String, dynamic>>> checkAchievements(Map<String, dynamic> activityData) async {
     try {
-      final response = await _apiClient.post('/api/achievements/check', data: {
+      final response = await _apiClient.post('/achievements/check', data: {
         'activityData': activityData,
       });
       
@@ -46,7 +46,7 @@ class AchievementService {
       };
       if (category != null) queryParams['category'] = category;
       
-      final response = await _apiClient.get('/api/achievements/leaderboard', 
+      final response = await _apiClient.get('/achievements/leaderboard', 
           queryParameters: queryParams);
       
       if (response.data['success'] == true) {
@@ -62,7 +62,7 @@ class AchievementService {
   // Share achievement using backend API
   Future<bool> shareAchievement(String achievementId, {String? message}) async {
     try {
-      final response = await _apiClient.post('/api/achievements/$achievementId/share', data: {
+      final response = await _apiClient.post('/achievements/$achievementId/share', data: {
         'message': message,
       });
       

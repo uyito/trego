@@ -14,7 +14,7 @@ class PersonalizationService {
         'refreshProfile': refreshProfile.toString(),
       };
       
-      final response = await _apiClient.get('/api/personalization/workouts', 
+      final response = await _apiClient.get('/personalization/workouts', 
           queryParameters: queryParams);
       
       if (response.data['success'] == true) {
@@ -31,7 +31,7 @@ class PersonalizationService {
   // Get nutrition recommendations
   Future<Map<String, dynamic>?> getNutritionRecommendations() async {
     try {
-      final response = await _apiClient.get('/api/personalization/nutrition');
+      final response = await _apiClient.get('/personalization/nutrition');
       
       if (response.data['success'] == true) {
         return response.data['data'];
@@ -57,7 +57,7 @@ class PersonalizationService {
         queryParams['preferences'] = dietaryPreferences.join(',');
       }
       
-      final response = await _apiClient.get('/api/personalization/meals', 
+      final response = await _apiClient.get('/personalization/meals', 
           queryParameters: queryParams);
       
       if (response.data['success'] == true) {
@@ -78,7 +78,7 @@ class PersonalizationService {
     String? comments,
   }) async {
     try {
-      final response = await _apiClient.post('/api/personalization/feedback', data: {
+      final response = await _apiClient.post('/personalization/feedback', data: {
         'recommendationId': recommendationId,
         'feedback': feedback,
         'rating': rating,
@@ -95,7 +95,7 @@ class PersonalizationService {
   // Get user insights and analytics
   Future<Map<String, dynamic>?> getUserInsights() async {
     try {
-      final response = await _apiClient.get('/api/personalization/insights');
+      final response = await _apiClient.get('/personalization/insights');
       
       if (response.data['success'] == true) {
         return response.data['data'];
@@ -115,7 +115,7 @@ class PersonalizationService {
     Map<String, dynamic>? restrictions,
   }) async {
     try {
-      final response = await _apiClient.put('/api/personalization/preferences', data: {
+      final response = await _apiClient.put('/personalization/preferences', data: {
         'workoutPreferences': workoutPreferences,
         'nutritionPreferences': nutritionPreferences,
         'goals': goals,
@@ -132,7 +132,7 @@ class PersonalizationService {
   // Get personalization level and profile completeness
   Future<Map<String, dynamic>?> getPersonalizationStatus() async {
     try {
-      final response = await _apiClient.get('/api/personalization/status');
+      final response = await _apiClient.get('/personalization/status');
       
       if (response.data['success'] == true) {
         return response.data['data'];
@@ -147,7 +147,7 @@ class PersonalizationService {
   // Reset personalization model (start fresh)
   Future<bool> resetPersonalization() async {
     try {
-      final response = await _apiClient.post('/api/personalization/reset');
+      final response = await _apiClient.post('/personalization/reset');
       
       return response.data['success'] == true;
     } catch (e) {

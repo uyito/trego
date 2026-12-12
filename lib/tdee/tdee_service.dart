@@ -18,7 +18,7 @@ class TDEEService {
     String? macroTemplate = 'balanced',
   }) async {
     try {
-      final response = await _apiClient.post('/api/tdee/calculate', data: {
+      final response = await _apiClient.post('/tdee/calculate', data: {
         'age': age,
         'gender': gender,
         'weight': weight,
@@ -47,7 +47,7 @@ class TDEEService {
     Map<String, double>? measurements,
   }) async {
     try {
-      final response = await _apiClient.post('/api/tdee/progress', data: {
+      final response = await _apiClient.post('/tdee/progress', data: {
         'weight': weight,
         'bodyFat': bodyFat,
         'measurements': measurements ?? {},

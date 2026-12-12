@@ -45,10 +45,13 @@ class AuthService {
         'provider': 'firebase',
       });
 
-      if (response.data['success'] == true || response.data['token'] != null) {
-        final backendToken = response.data['token'];
+      // Backend wraps results as {success, data: {accessToken, ...}}.
+      final body = response.data;
+      final payload = body is Map ? body['data'] : null;
+      final backendToken = payload is Map ? payload['accessToken'] : null;
+      if (backendToken is String && backendToken.isNotEmpty) {
         await _apiClient.setAuthToken(backendToken);
-        print('Successfully synced with backend using /auth/login');
+        debugPrint('Synced with backend');
       }
     } catch (e) {
       print('Failed to sync with backend: $e');
@@ -63,14 +66,10 @@ class AuthService {
     required String name,
   }) async {
     try {
-      // First, register with backend
-      await _apiClient.post('/auth/register', data: {
-        'email': email,
-        'password': password,
-        'name': name,
-      });
-
-      // Then create Firebase user
+      // Firebase owns the account and password. The backend learns about the
+      // user from the Firebase ID token in _syncWithBackend, so there is no
+      // separate backend register call (that one also created the Firebase
+      // user, which made the call below fail with email-already-in-use).
       UserCredential result = await _auth.createUserWithEmailAndPassword(
         email: email,
         password: password,
@@ -81,12 +80,13 @@ class AuthService {
         await result.user!.updateDisplayName(name);
         
         // Create user profile in Firestore
+        // merge: the doc may already exist if the backend synced first.
         await _firestore.collection('users').doc(result.user!.uid).set({
           'name': name,
           'email': email,
           'createdAt': FieldValue.serverTimestamp(),
           'updatedAt': FieldValue.serverTimestamp(),
-        });
+        }, SetOptions(merge: true));
 
         // Sync with backend to get JWT token
         await _syncWithBackend();
@@ -104,27 +104,13 @@ class AuthService {
     required String password,
   }) async {
     try {
-      // Try backend login first for validation and JWT token
-      try {
-        final response = await _apiClient.post('/auth/login', data: {
-          'email': email,
-          'password': password,
-        });
-
-        if (response.data['token'] != null) {
-          await _apiClient.setAuthToken(response.data['token']);
-        }
-      } catch (backendError) {
-        print('Backend login failed, continuing with Firebase: $backendError');
-      }
-
-      // Sign in with Firebase
+      // Firebase checks the password; the backend never sees it.
       final result = await _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
       );
 
-      // Sync with backend using Firebase token if backend login failed
+      // Exchange the Firebase ID token for a backend session
       if (result.user != null) {
         await _syncWithBackend();
       }
