@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:trego/auth/auth_service.dart';
+import 'package:trego/auth/forgot_password_screen.dart';
 import 'package:trego/auth/register_screen.dart';
 import 'package:trego/auth/social_sign_in_buttons.dart';
 import '../shared/theme/context_tokens.dart';
@@ -8,7 +9,10 @@ import '../widgets/core/trego_button.dart';
 import '../widgets/core/trego_scaffold.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.sendPasswordReset});
+
+  /// Passed to [ForgotPasswordScreen]; null uses Firebase. For tests.
+  final Future<void> Function(String email)? sendPasswordReset;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -121,7 +125,21 @@ class _LoginScreenState extends State<LoginScreen> {
                     return null;
                   },
                 ),
-                const SizedBox(height: Space.xxl),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: _isLoading ? null : _openForgotPassword,
+                    style: TextButton.styleFrom(
+                      foregroundColor: tokens.brand,
+                      minimumSize: const Size(48, 48),
+                    ),
+                    child: Text(
+                      'Forgot password?',
+                      style: context.typo.body.copyWith(color: tokens.brand),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: Space.lg),
 
                 // Login Button
                 TregoButton(
@@ -233,6 +251,22 @@ class _LoginScreenState extends State<LoginScreen> {
       },
       isLoading: _isLoading,
     );
+  }
+
+  Future<void> _openForgotPassword() async {
+    final sentTo = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ForgotPasswordScreen(
+          initialEmail: _emailController.text,
+          sendReset: widget.sendPasswordReset,
+        ),
+      ),
+    );
+    if (sentTo != null && mounted) {
+      _emailController.text = sentTo;
+      _passwordController.clear();
+    }
   }
 
   Future<void> _handleLogin() async {
