@@ -10,15 +10,9 @@ class EnhancedApiClient {
   String? _authToken;
   bool _isOnline = true;
   
-  /// Backend base URL, including the `/api` context path every backend
-  /// route lives under. Override at build time with
-  /// `--dart-define=API_BASE_URL=https://host/api`.
-  static const String baseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: kDebugMode
-        ? 'https://unfaceted-spissatus-neely.ngrok-free.app/api'
-        : 'https://api.trego.app/api',
-  );
+  static const String baseUrl = kDebugMode 
+      ? 'https://unfaceted-spissatus-neely.ngrok-free.app/api'
+      : 'https://api.trego.app';
 
   EnhancedApiClient._() {
     _dio = Dio(BaseOptions(
@@ -51,8 +45,7 @@ class EnhancedApiClient {
         }
         
         // Add platform headers
-        // dart:io's Platform throws on web, which would fail every request.
-        options.headers['X-Platform'] = kIsWeb ? 'web' : Platform.operatingSystem;
+        options.headers['X-Platform'] = Platform.operatingSystem;
         options.headers['X-App-Version'] = '1.0.0';
         
         if (kDebugMode) {
@@ -271,6 +264,25 @@ class EnhancedApiClient {
     }
   }
 
+  /// Sends a request and returns the HTTP status and decoded body as they
+  /// came back, without the offline queue, cache or error mapping of the
+  /// other methods. For callers that act on exact status codes and error
+  /// codes (billing). Throws [DioException] only when no response arrived.
+  Future<RawApiResponse> send(
+    String method,
+    String path, {
+    Object? data,
+    Map<String, dynamic>? queryParameters,
+  }) async {
+    final response = await _dio.request<dynamic>(
+      path,
+      data: data,
+      queryParameters: queryParameters,
+      options: Options(method: method, validateStatus: (_) => true),
+    );
+    return RawApiResponse(response.statusCode ?? 0, response.data);
+  }
+
   ApiResponse<T> _handleDioError<T>(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout:
@@ -318,25 +330,6 @@ class EnhancedApiClient {
     } catch (e) {
       debugPrint('Error queueing request: $e');
     }
-  }
-
-  /// Sends a request and returns the HTTP status and decoded body as they
-  /// came back, without the offline queue, cache or error mapping of the
-  /// other methods. For callers that act on exact status codes and error
-  /// codes (billing). Throws [DioException] only when no response arrived.
-  Future<RawApiResponse> send(
-    String method,
-    String path, {
-    Object? data,
-    Map<String, dynamic>? queryParameters,
-  }) async {
-    final response = await _dio.request<dynamic>(
-      path,
-      data: data,
-      queryParameters: queryParameters,
-      options: Options(method: method, validateStatus: (_) => true),
-    );
-    return RawApiResponse(response.statusCode ?? 0, response.data);
   }
 
   // Auth token management
