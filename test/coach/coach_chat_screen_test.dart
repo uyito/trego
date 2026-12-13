@@ -220,7 +220,8 @@ void main() {
           .ancestor(
               of: find.text('Coach says hi'), matching: find.byType(Semantics))
           .first);
-      expect(answer.label, contains('Coach said'));
+      expect(answer.label, 'Coach said: Coach says hi');
+      expect(find.bySemanticsLabel('You said: Question one'), findsOneWidget);
       handle.dispose();
     });
   }

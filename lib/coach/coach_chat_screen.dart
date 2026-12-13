@@ -460,7 +460,11 @@ class _Bubble extends StatelessWidget {
             child: Semantics(
               container: true,
               liveRegion: announce,
-              label: mine ? 'You said' : 'Coach said',
+              // One node with the whole message, so a screen reader (and the
+              // live region on a new answer) reads the words, not just who
+              // spoke; a selectable text field would otherwise be its own node.
+              label: '${mine ? 'You said' : 'Coach said'}: ${message.text}',
+              excludeSemantics: true,
               child: Container(
                 // Answers take a long press to select, so keep them a full
                 // 48dp target even when one line.

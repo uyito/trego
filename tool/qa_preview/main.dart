@@ -53,11 +53,11 @@ Future<void> main() async {
   } catch (_) {}
   // Deleting the made-up account answers as a server would for an old
   // sign-in, so QA sees the sign-in-again path and nothing is deleted.
-  AccountApi.debugTransportOverride = (method, path, {data}) async =>
-      const RawApiResponse(401, {
-        'success': false,
-        'message': 'Please sign in again before deleting your account.',
-      });
+  AccountApi.debugTransportOverride =
+      (method, path, {data}) async => const RawApiResponse(401, {
+            'success': false,
+            'message': 'Please sign in again before deleting your account.',
+          });
   // ?mode=signedout opens on Welcome, whose buttons lead to the real Sign in
   // and Sign up screens (see the note at the top before submitting any).
   _startSignedOut = Uri.base.queryParameters['mode'] == 'signedout';
@@ -68,9 +68,12 @@ Future<void> main() async {
     await Future<void>.delayed(const Duration(milliseconds: 600));
     final message = data is Map ? '${data['message']}' : '';
     if (message.toLowerCase().contains('fail')) {
-      return const RawApiResponse(400, {
+      return const RawApiResponse(503, {
         'success': false,
-        'error': {'code': 'AI_COACH_CHAT_001', 'message': 'Failed'},
+        'error': {
+          'code': 'AI_COACH_CHAT_002',
+          'message': "Your coach couldn't answer just now. Please try again."
+        },
       });
     }
     return const RawApiResponse(200, {
@@ -227,7 +230,10 @@ Future<RawApiResponse> _qaBilling(String method, String path,
   }
   return const RawApiResponse(503, {
     'success': false,
-    'error': {'code': 'QA_PREVIEW', 'message': 'Not available in the QA preview'}
+    'error': {
+      'code': 'QA_PREVIEW',
+      'message': 'Not available in the QA preview'
+    }
   });
 }
 
@@ -236,7 +242,8 @@ class _MemoryStore extends PendingStore {
   @override
   Future<PendingPurchase?> load() async => PendingPurchase.decode(saved);
   @override
-  Future<void> save(PendingPurchase? pending) async => saved = pending?.encode();
+  Future<void> save(PendingPurchase? pending) async =>
+      saved = pending?.encode();
 }
 
 class _QaApp extends StatefulWidget {
@@ -286,8 +293,7 @@ class _QaAppStateWidget extends State<_QaApp> {
           final authed = appState.isAuthenticated;
           if (_was != null && _was != authed) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
-              PushService.navigatorKey.currentState
-                  ?.popUntil((r) => r.isFirst);
+              PushService.navigatorKey.currentState?.popUntil((r) => r.isFirst);
             });
           }
           _was = authed;
