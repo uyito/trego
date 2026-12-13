@@ -15,11 +15,17 @@ enum QuickStartChoice { recordRun, logWorkout, plans }
 /// to start: a GPS run, any other workout (lifting, sports, classes, or one
 /// done earlier), or a training plan.
 Future<void> showQuickStartSheet(BuildContext context) async {
+  // A fast double tap must not stack two sheets: once the first sheet is
+  // pushed, the caller's route is no longer the current one.
+  if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
   final navigator = Navigator.of(context);
   final choice = await showModalBottomSheet<QuickStartChoice>(
     context: context,
     showDragHandle: true,
     useSafeArea: true,
+    // Lets the sheet grow past 9/16 of the screen and scroll, so it fits
+    // small phones, landscape and large text.
+    isScrollControlled: true,
     backgroundColor: context.tokens.surface,
     builder: (_) => const QuickStartSheet(),
   );
@@ -35,7 +41,8 @@ Future<void> showQuickStartSheet(BuildContext context) async {
         builder: (_) => const ActivityPickerScreen(),
       ));
     case QuickStartChoice.plans:
-      navigator.push(MaterialPageRoute(builder: (_) => const WorkoutHub()));
+      navigator.push(
+          MaterialPageRoute(builder: (_) => const WorkoutHub(initialIndex: 1)));
   }
 }
 
@@ -45,7 +52,7 @@ class QuickStartSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(0, 0, 0, Space.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,

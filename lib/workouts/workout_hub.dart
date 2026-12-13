@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../shared/theme/context_tokens.dart';
 import '../widgets/core/trego_app_bar.dart';
+import '../widgets/core/trego_tab_bar.dart';
 import '../widgets/core/trego_scaffold.dart';
 import 'activity/activity_picker_screen.dart';
 import 'activity/history_screen.dart';
@@ -8,7 +9,10 @@ import 'activity/prs_screen.dart';
 import 'workout_plan_screen.dart';
 
 class WorkoutHub extends StatefulWidget {
-  const WorkoutHub({super.key});
+  /// 0 = Log Activity, 1 = Workout Plans.
+  final int initialIndex;
+
+  const WorkoutHub({super.key, this.initialIndex = 0});
 
   @override
   State<WorkoutHub> createState() => _WorkoutHubState();
@@ -20,7 +24,8 @@ class _WorkoutHubState extends State<WorkoutHub> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    _tabController = TabController(
+        length: 2, vsync: this, initialIndex: widget.initialIndex);
   }
 
   @override
@@ -53,15 +58,9 @@ class _WorkoutHubState extends State<WorkoutHub> with TickerProviderStateMixin {
             ),
           ),
         ],
-        bottom: TabBar(
+        bottom: TregoTabBar(
           controller: _tabController,
-          labelColor: tokens.brand,
-          unselectedLabelColor: tokens.inkMuted,
-          indicatorColor: tokens.brand,
-          tabs: const [
-            Tab(text: 'Log Activity'),
-            Tab(text: 'Workout Plans'),
-          ],
+          labels: const ['Log Activity', 'Workout Plans'],
         ),
       ),
       body: TabBarView(

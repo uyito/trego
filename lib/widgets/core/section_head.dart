@@ -17,50 +17,56 @@ class SectionHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    final title = Text(
+      label.toUpperCase(),
+      style: context.typo.label.copyWith(color: tokens.inkMuted),
+    );
+    if (trailingLabel == null) {
+      return Padding(
+        padding:
+            const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.sm),
+        child: Row(children: [Expanded(child: title)]),
+      );
+    }
+    // With a link, the row is 48dp tall so the link meets the Material
+    // tap-target minimum. The link text is ink (brand red is about 3:1 on the
+    // dark canvas, under WCAG AA) and a chevron icon replaces the arrow
+    // character, which some fonts render as a box.
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.md, 0),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 48),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label.toUpperCase(),
-                style: context.typo.label.copyWith(color: tokens.inkMuted),
-              ),
-            ),
-            if (trailingLabel != null)
-              // 48dp tall tap area (Material minimum). A chevron icon instead
-              // of an arrow character, which some fonts render as a box.
-              InkWell(
-                onTap: onTrailingTap,
-                borderRadius: BorderRadius.circular(Radii.button),
-                child: ConstrainedBox(
-                  constraints:
-                      const BoxConstraints(minHeight: 48, minWidth: 48),
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: Space.sm),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          trailingLabel!,
-                          style: context.typo.label.copyWith(
-                            color: tokens.brand,
-                            letterSpacing: 0,
-                          ),
+      padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.sm, 0),
+      child: Row(
+        children: [
+          Expanded(child: title),
+          Semantics(
+            button: true,
+            child: InkWell(
+              onTap: onTrailingTap,
+              borderRadius: BorderRadius.circular(Radii.button),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: Space.sm),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        trailingLabel!,
+                        style: context.typo.bodySmall.copyWith(
+                          color: tokens.ink,
+                          fontWeight: FontWeight.w700,
                         ),
-                        ExcludeSemantics(
-                          child: Icon(Icons.chevron_right,
-                              size: 18, color: tokens.brand),
-                        ),
-                      ],
-                    ),
+                      ),
+                      ExcludeSemantics(
+                        child: Icon(Icons.chevron_right,
+                            size: 20, color: tokens.brand),
+                      ),
+                    ],
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }

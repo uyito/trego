@@ -165,12 +165,18 @@ class _NavItem extends StatelessWidget {
         children: [
           Icon(selected ? activeIcon : icon, color: color, size: 22),
           const SizedBox(height: 4),
-          Text(
-            label,
-            style: context.typo.label.copyWith(
-              color: color,
-              letterSpacing: 0,
-              fontSize: 12,
+          // Scales down instead of wrapping or clipping when a long label
+          // ("Nutrition") meets large text on a narrow phone.
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: context.typo.label.copyWith(
+                color: color,
+                letterSpacing: 0,
+                fontSize: 12,
+              ),
             ),
           ),
         ],

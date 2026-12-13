@@ -15,6 +15,7 @@ import 'package:trego/providers/plan_provider.dart';
 import 'package:trego/tracker/pending_saves_flusher.dart';
 import 'package:trego/tracker/record_preferences.dart';
 import 'package:trego/tracker/run_model.dart';
+import 'package:trego/workouts/workout_plan_screen.dart';
 
 import '../helpers/stub_social_service.dart';
 import '../helpers/test_app.dart';
@@ -229,6 +230,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Log Activity'), findsOneWidget);
       expect(find.byKey(const Key('activity-running')), findsOneWidget);
+    });
+  });
+
+  testWidgets('Follow a plan opens the Workout Plans tab', (tester) async {
+    await _runIgnoringFirebaseErrors(() async {
+      await tester.pumpWidget(_wrap(const AppShell()));
+      await tester.tap(find.byKey(const Key('shell-record-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('quick-start-plans')));
+      // The plans list shows a spinner while it loads, so settle by time.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(WorkoutPlanScreen), findsOneWidget);
     });
   });
 

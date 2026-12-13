@@ -34,6 +34,9 @@ class TregoApp extends StatefulWidget {
 class _TregoAppState extends State<TregoApp> {
   final _appearance = AppearanceController();
 
+  /// Last auth state seen, to spot sign-in / sign-out.
+  bool? _wasAuthenticated;
+
   @override
   void initState() {
     super.initState();
@@ -95,6 +98,17 @@ class _TregoAppState extends State<TregoApp> {
               PushService.instance.onLogout();
             }
           });
+          // When auth flips, drop routes pushed on top of the home route
+          // (Sign in, Sign up, Forgot password) so the user lands on the app
+          // after signing in, or on Welcome after signing out.
+          final authed = appState.isAuthenticated;
+          if (_wasAuthenticated != null && _wasAuthenticated != authed) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              PushService.navigatorKey.currentState
+                  ?.popUntil((route) => route.isFirst);
+            });
+          }
+          if (!appState.isInitializing) _wasAuthenticated = authed;
           if (appState.isInitializing) {
             return MaterialApp(
               home: Scaffold(

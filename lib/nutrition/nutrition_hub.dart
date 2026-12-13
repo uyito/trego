@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../recipes/recipe_screen.dart';
 import '../shared/pantry_service.dart';
 import '../shared/theme/context_tokens.dart';
+import '../widgets/core/trego_tab_bar.dart';
 import '../shared/theme/trego_tokens.dart';
 import '../tdee/tdee_screen.dart';
 import '../widgets/core/trego_scaffold.dart';
@@ -38,15 +39,8 @@ class NutritionHub extends StatelessWidget {
                       ),
                     ),
                   ),
-                  TabBar(
-                    labelColor: tokens.brand,
-                    unselectedLabelColor: tokens.inkMuted,
-                    indicatorColor: tokens.brand,
-                    tabs: const [
-                      Tab(text: 'Recipes'),
-                      Tab(text: 'Pantry'),
-                      Tab(text: 'Calories'),
-                    ],
+                  const TregoTabBar(
+                    labels: ['Recipes', 'Pantry', 'Calories'],
                   ),
                 ],
               ),

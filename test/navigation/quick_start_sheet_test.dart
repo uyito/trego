@@ -48,4 +48,60 @@ void main() {
       expect(picked, entry.value);
     }
   });
+
+  for (final (size, scale) in [
+    (const Size(320, 568), 1.0),
+    (const Size(320, 568), 2.0),
+    (const Size(375, 667), 1.3),
+    (const Size(640, 360), 1.0),
+    (const Size(844, 390), 1.3),
+  ]) {
+    testWidgets(
+        'open sheet fits ${size.width}x${size.height} at ${scale}x text',
+        (tester) async {
+      tester.view.physicalSize = size * 3;
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MediaQuery(
+        data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
+        child: testApp(Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => showQuickStartSheet(context),
+              child: const Text('open'),
+            ),
+          ),
+        )),
+      ));
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(
+          find.byKey(const Key('quick-start-cancel')), 100,
+          scrollable: find.descendant(
+              of: find.byType(QuickStartSheet),
+              matching: find.byType(Scrollable)));
+      await tester.tap(find.byKey(const Key('quick-start-cancel')));
+      await tester.pumpAndSettle();
+      expect(find.byType(QuickStartSheet), findsNothing);
+    });
+  }
+
+  testWidgets('a double tap opens only one sheet', (tester) async {
+    await tester.pumpWidget(testApp(Builder(
+      builder: (context) => Scaffold(
+        body: TextButton(
+          onPressed: () => showQuickStartSheet(context),
+          child: const Text('open'),
+        ),
+      ),
+    )));
+    await tester.tap(find.text('open'));
+    await tester.tap(find.text('open'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    expect(find.byType(QuickStartSheet), findsOneWidget);
+    await tester.tap(find.byKey(const Key('quick-start-cancel')));
+    await tester.pumpAndSettle();
+    expect(find.byType(QuickStartSheet), findsNothing);
+  });
 }

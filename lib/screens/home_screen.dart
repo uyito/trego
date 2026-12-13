@@ -82,7 +82,7 @@ class HomeScreen extends StatelessWidget {
                 onStart: () {
                   if (today == null) {
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const WorkoutHub()),
+                      MaterialPageRoute(builder: (_) => const WorkoutHub(initialIndex: 1)),
                     );
                   } else {
                     showQuickStartSheet(context);

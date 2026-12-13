@@ -50,6 +50,7 @@ class _ActivityPickerScreenState extends State<ActivityPickerScreen> {
     return TregoScaffold(
       appBar: widget.embedded ? null : const TregoAppBar(title: 'Log Activity'),
       body: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           padding: const EdgeInsets.only(bottom: Space.xl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -65,6 +66,17 @@ class _ActivityPickerScreenState extends State<ActivityPickerScreen> {
                       setState(() => _query = v.trim().toLowerCase()),
                   decoration: InputDecoration(
                     hintText: 'Search activities',
+                    hintStyle: typo.body.copyWith(color: tokens.inkMuted),
+                    filled: true,
+                    fillColor: tokens.surface,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(Radii.button),
+                      borderSide: BorderSide(color: tokens.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(Radii.button),
+                      borderSide: BorderSide(color: tokens.border),
+                    ),
                     prefixIcon: Icon(Icons.search, color: tokens.inkMuted),
                     suffixIcon: _query.isEmpty
                         ? null
