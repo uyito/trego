@@ -61,11 +61,12 @@ class WorkoutHeroCard extends StatelessWidget {
               onTap: onStart,
               borderRadius: BorderRadius.circular(10),
               child: SizedBox(
-                height: 44, // HIG minimum tap-target height
+                height: 48, // Material minimum tap target (HIG's is 44)
                 child: Center(
                   child: Text(
                     ctaLabel,
-                    style: typo.button.copyWith(color: tokens.brandText),
+                    // On the white fill, not the dark canvas: brand reads here.
+                    style: typo.button.copyWith(color: tokens.brand),
                   ),
                 ),
               ),
