@@ -4,9 +4,10 @@
 //   flutter build web -t tool/qa_preview/main.dart
 //
 // Open the site with no query for the signed-in app (stand-in data), or
-// with ?mode=signedout for the real signed-out screens (Welcome, Sign in,
-// Sign up, Forgot password) on the live Firebase project. In signed-out
-// mode, don't submit Sign up: it would create a real account.
+// with ?mode=signedout to start on Welcome and open the real Sign in and
+// Sign up screens. Those talk to the live Firebase project: never submit
+// Sign up or Forgot password there, and sign in only with a made-up
+// example.com address, which fails and shows the error path.
 //
 // Never ship this build: it is for QA only.
 import 'package:firebase_core/firebase_core.dart';
@@ -14,7 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:provider/provider.dart';
 import 'package:trego/account/account_api.dart';
-import 'package:trego/app.dart';
+import 'package:trego/auth/login_screen.dart';
+import 'package:trego/auth/register_screen.dart';
 import 'package:trego/auth/welcome_screen.dart';
 import 'package:trego/billing/billing_api.dart';
 import 'package:trego/billing/billing_models.dart';
@@ -54,22 +56,17 @@ Future<void> main() async {
         'success': false,
         'message': 'Please sign in again before deleting your account.',
       });
-  final mode = Uri.base.queryParameters['mode'];
-  if (mode == 'signedout') {
-    // Start Firebase the way lib/main.dart does, so the real signed-out
-    // screens load. Nothing here signs in or creates an account.
-    try {
-      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    } catch (e) {
-      debugPrint('QA preview: Firebase did not start: $e');
-    }
-  }
-  runApp(mode == 'signedout' ? const TregoApp() : const _QaApp());
+  // ?mode=signedout opens on Welcome, whose buttons lead to the real Sign in
+  // and Sign up screens (see the note at the top before submitting any).
+  _startSignedOut = Uri.base.queryParameters['mode'] == 'signedout';
+  runApp(const _QaApp());
 }
 
 /// Signed in as a made-up user; Sign out flips to the Welcome screen.
+bool _startSignedOut = false;
+
 class _QaAppState extends ChangeNotifier implements AppStateProvider {
-  bool _authed = true;
+  bool _authed = !_startSignedOut;
 
   @override
   bool get isAuthenticated => _authed;
@@ -278,10 +275,18 @@ class _QaAppStateWidget extends State<_QaApp> {
                 ? const AppShell()
                 : Builder(
                     builder: (context) => WelcomeScreen(
-                      onGetStarted: _appState.signInAgain,
-                      onSignIn: _appState.signInAgain,
+                      onGetStarted: _startSignedOut
+                          ? () => Navigator.pushNamed(context, '/register')
+                          : _appState.signInAgain,
+                      onSignIn: _startSignedOut
+                          ? () => Navigator.pushNamed(context, '/login')
+                          : _appState.signInAgain,
                     ),
                   ),
+            routes: {
+              '/login': (context) => const LoginScreen(),
+              '/register': (context) => const RegisterScreen(),
+            },
           );
         },
       ),
