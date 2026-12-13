@@ -16,8 +16,17 @@ class FirebaseConfig {
         options: DefaultFirebaseOptions.currentPlatform,
       );
       
-      // Configure analytics
-      await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(true);
+      // Usage analytics only: Trego shows no ads, so tell Analytics not to
+      // use or share data for advertising (also covers web, where the
+      // manifest and Info.plist flags don't apply).
+      final analytics = FirebaseAnalytics.instance;
+      await analytics.setAnalyticsCollectionEnabled(true);
+      await analytics.setConsent(
+        adStorageConsentGranted: false,
+        adUserDataConsentGranted: false,
+        adPersonalizationSignalsConsentGranted: false,
+        analyticsStorageConsentGranted: true,
+      );
       
       if (kDebugMode) {
         print('Firebase initialized successfully');
