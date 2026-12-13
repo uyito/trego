@@ -99,6 +99,15 @@ class _CoachChatState extends State<CoachChat> {
     if (!_canSend) return;
     final text = _controller.text.trim();
     _controller.clear();
+    // An earlier question that failed while this one was being typed goes
+    // back in the now empty box, so sending something new never loses it.
+    final earlier = _failedQuestion;
+    if (earlier != null) {
+      _controller.value = TextEditingValue(
+        text: earlier,
+        selection: TextSelection.collapsed(offset: earlier.length),
+      );
+    }
     await _ask(text);
   }
 
@@ -516,6 +525,15 @@ class _ProblemPanel extends StatelessWidget {
   final String? failedQuestion;
 
   static String messageFor(CoachResult r, {String? failedQuestion}) {
+    final base = _baseMessage(r, failedQuestion: failedQuestion);
+    if (failedQuestion == null || r.outcome == CoachOutcome.failed) {
+      return base;
+    }
+    return '$base "${_preview(failedQuestion)}" wasn\'t sent. It goes back '
+        'in the box when you send what you\'re typing.';
+  }
+
+  static String _baseMessage(CoachResult r, {String? failedQuestion}) {
     switch (r.outcome) {
       case CoachOutcome.premiumRequired:
         return 'Coach chat is part of Premium, and this account doesn\'t '
@@ -533,11 +551,11 @@ class _ProblemPanel extends StatelessWidget {
       case CoachOutcome.answered:
         if (failedQuestion != null) {
           return 'Your coach couldn\'t answer "${_preview(failedQuestion)}" '
-              'just now. Try again sends it as it was, and what you\'re typing '
-              'stays in the box.';
+              'just now. Wait a moment, then Try again sends it as it was. '
+              'What you\'re typing stays in the box.';
         }
         return 'Your coach couldn\'t answer just now. Your message is still '
-            'in the box, so you can try again.';
+            'in the box, so you can wait a moment and try again.';
     }
   }
 

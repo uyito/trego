@@ -8,9 +8,11 @@ typedef CoachTransport = Future<RawApiResponse> Function(
   Object? data,
 });
 
-/// The server gives the AI provider up to 2 minutes; waiting less would show
-/// a failure for an answer that is still coming (and a retry pays twice).
-const coachReceiveTimeout = Duration(seconds: 60);
+/// The server gives the AI provider 45 s for the whole call and answers 503
+/// if it runs out; the proxy in front of it gives up at 60 s. Waiting a little
+/// longer than both means the app hears the server's own answer instead of
+/// timing out first on an answer that may still be coming.
+const coachReceiveTimeout = Duration(seconds: 70);
 
 Future<RawApiResponse> _defaultTransport(String method, String path,
         {Object? data}) =>
@@ -112,6 +114,10 @@ class CoachApi {
       }
       if (lower.contains('premium') || lower.contains('subscription')) {
         return CoachResult(CoachOutcome.premiumRequired, message0);
+      }
+      if (lower.contains('user not found')) {
+        // The account behind this sign-in is gone; retrying can't help.
+        return CoachResult(CoachOutcome.signInAgain, message0);
       }
     }
     if (status == 400 && (code == 'VAL_001' || code == 'VAL_008')) {

@@ -299,6 +299,55 @@ void main() {
     expect(find.text('Coach says hi'), findsOneWidget);
   });
 
+  testWidgets('sending something new puts the failed question back in the box',
+      (tester) async {
+    final (coach, _) = await pumpChat(tester);
+    coach.hold = Completer();
+    coach.replies.add(const RawApiResponse(503, {
+      'success': false,
+      'error': {'code': 'AI_COACH_CHAT_002', 'message': 'down'}
+    }));
+    await tester.enterText(field(), 'First question');
+    await tester.pump();
+    await tester.tap(sendButton());
+    await tester.pump();
+    await tester.enterText(field(), 'Second question');
+    await tester.pump();
+    coach.hold!.complete();
+    coach.hold = null;
+    await tester.pumpAndSettle();
+    // Send the new question instead of retrying: the first one returns to
+    // the box rather than disappearing.
+    await tester.tap(sendButton());
+    await tester.pumpAndSettle();
+    expect(coach.asked.last, 'Second question');
+    expect(
+        tester.widget<TextField>(field()).controller!.text, 'First question');
+  });
+
+  testWidgets('a question refused for good is named, not dropped',
+      (tester) async {
+    final (coach, _) = await pumpChat(tester);
+    coach.hold = Completer();
+    coach.replies.add(const RawApiResponse(401, {
+      'success': false,
+      'error': {'code': 'AUTH_003', 'message': 'Authentication required'}
+    }));
+    await tester.enterText(field(), 'First question');
+    await tester.pump();
+    await tester.tap(sendButton());
+    await tester.pump();
+    await tester.enterText(field(), 'Second thought');
+    await tester.pump();
+    coach.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(
+        find.textContaining('"First question" wasn\'t sent'), findsOneWidget);
+    expect(find.text('Try again'), findsNothing);
+    expect(
+        tester.widget<TextField>(field()).controller!.text, 'Second thought');
+  });
+
   testWidgets('restoring the question leaves an input method mid-word alone',
       (tester) async {
     final (coach, _) = await pumpChat(tester);

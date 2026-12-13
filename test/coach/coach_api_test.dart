@@ -63,7 +63,7 @@ void main() {
     ),
     'unknown user': (
       RawApiResponse(403, error('ACCESS_DENIED', 'User not found')),
-      CoachOutcome.failed
+      CoachOutcome.signInAgain
     ),
     'too long (server)': (
       RawApiResponse(400,
@@ -76,9 +76,15 @@ void main() {
     ),
     'server error': (
       RawApiResponse(
-          400, error('AI_COACH_CHAT_001', 'Failed to get AI coach response')),
+          500, error('AI_COACH_CHAT_001', 'Failed to get AI coach response')),
       CoachOutcome.failed
     ),
+    'model unavailable': (
+      RawApiResponse(503,
+          error('AI_COACH_CHAT_002', "Your coach couldn't answer just now.")),
+      CoachOutcome.failed
+    ),
+    'proxy timeout': (RawApiResponse(504, '<html>'), CoachOutcome.failed),
     'empty answer': (
       RawApiResponse(200, {'success': true, 'data': '  '}),
       CoachOutcome.failed
