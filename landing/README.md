@@ -12,3 +12,7 @@ The contact address appears in several `mailto:` links. To change it everywhere:
 ```
 sed -i 's/developreachly@gmail.com/NEW_ADDRESS/g' landing/index.html landing/billing/*/index.html
 ```
+
+## Privacy policy and terms
+
+`privacy/` and `terms/` hold drafts, marked as drafts on the page and set to noindex. Text in `<mark class="decision">[brackets]</mark>` is a decision for the owner or a lawyer. Remove the draft banner, the brackets and the noindex tag once they're final.
