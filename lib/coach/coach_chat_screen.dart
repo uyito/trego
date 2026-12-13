@@ -68,6 +68,7 @@ class _CoachChatState extends State<CoachChat> {
   final _messages = <_Message>[];
   final _newestAnswerKey = GlobalKey();
   bool _sending = false;
+  bool _reconnectBoxWhenAnswered = false;
   CoachResult? _problem;
 
   /// The question that failed while something else was being typed. Null
@@ -114,22 +115,32 @@ class _CoachChatState extends State<CoachChat> {
 
   /// For the Send and Try again buttons (Enter never leaves the box).
   ///
-  /// On phones the box keeps focus, so the next question can be typed
+  /// On phones the box simply keeps focus, so the next question can be typed
   /// straight away.
   ///
-  /// On the web, pressing a button moves the browser's focus to the button,
-  /// as on any web page. If the app still counted the box as focused, the box
-  /// would look ready but take no keys, even when clicked, because a click on
-  /// a box the app thinks is focused doesn't reconnect the keyboard (seen in
-  /// browser QA with the screen reader layer on; taking focus back in code
-  /// didn't reconnect it either). So the box lets go of focus, matching where
-  /// the browser's focus is, and a click on it focuses it properly.
+  /// On the web, with the screen reader layer on, pressing a button moves the
+  /// browser's focus off the box. When the button then turns off, the app puts
+  /// its own focus back on the box, but the browser's typing stays cut off:
+  /// the box looks ready and takes no keys, even when clicked (seen in browser
+  /// QA). Taking focus back at the moment of the press came too early, so the
+  /// box is reconnected once the coach has replied, see [_reconnectBox].
   void _focusAfterButton() {
     if (kIsWeb) {
-      _focusNode.unfocus();
+      _reconnectBoxWhenAnswered = true;
     } else {
       _focusNode.requestFocus();
     }
+  }
+
+  /// Letting go of the box's focus and taking it back on the next frame makes
+  /// the web build hand the browser's typing back to the box, the same as
+  /// clicking somewhere else and then on the box. Only used on the web.
+  void _reconnectBox() {
+    if (!_focusNode.hasFocus) return;
+    _focusNode.unfocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusNode.requestFocus();
+    });
   }
 
   void _sendFromButton() {
@@ -184,6 +195,10 @@ class _CoachChatState extends State<CoachChat> {
         _problem = result;
       }
     });
+    if (_reconnectBoxWhenAnswered) {
+      _reconnectBoxWhenAnswered = false;
+      _reconnectBox();
+    }
     if (result.outcome == CoachOutcome.premiumRequired) {
       // The plan changed on the server; refreshing lets the Premium gate
       // show the plans instead of this chat.
