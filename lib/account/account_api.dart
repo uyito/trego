@@ -46,7 +46,11 @@ class AccountApi {
   final AccountTransport _send;
 
   AccountApi({AccountTransport? transport})
-      : _send = transport ?? _defaultTransport;
+      : _send = transport ?? debugTransportOverride ?? _defaultTransport;
+
+  /// Lets the QA preview build answer for the server, so a click-through
+  /// never reaches a real account. Never set in the shipped app.
+  static AccountTransport? debugTransportOverride;
 
   Future<AccountDeletionResult> deleteAccount() async {
     final RawApiResponse response;

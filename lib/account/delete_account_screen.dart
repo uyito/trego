@@ -144,6 +144,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   decoration: InputDecoration(
                     labelText:
                         'Type ${DeleteAccountScreen.confirmWord} to confirm',
+                    // The theme's label color is too dark to read on the dark
+                    // background once the field has focus.
+                    floatingLabelStyle: TextStyle(color: tokens.ink),
                     filled: true,
                     fillColor: tokens.surface,
                     border: OutlineInputBorder(

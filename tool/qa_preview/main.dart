@@ -13,6 +13,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:provider/provider.dart';
+import 'package:trego/account/account_api.dart';
 import 'package:trego/app.dart';
 import 'package:trego/auth/welcome_screen.dart';
 import 'package:trego/billing/billing_api.dart';
@@ -46,6 +47,13 @@ Future<void> main() async {
     await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform);
   } catch (_) {}
+  // Deleting the made-up account answers as a server would for an old
+  // sign-in, so QA sees the sign-in-again path and nothing is deleted.
+  AccountApi.debugTransportOverride = (method, path, {data}) async =>
+      const RawApiResponse(401, {
+        'success': false,
+        'message': 'Please sign in again before deleting your account.',
+      });
   final mode = Uri.base.queryParameters['mode'];
   runApp(mode == 'signedout' ? const TregoApp() : const _QaApp());
 }
