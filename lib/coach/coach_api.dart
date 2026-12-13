@@ -10,12 +10,12 @@ typedef CoachTransport = Future<RawApiResponse> Function(
 
 /// The server gives the AI provider up to 2 minutes; waiting less would show
 /// a failure for an answer that is still coming (and a retry pays twice).
-const coachReceiveTimeout = Duration(seconds: 130);
+const coachReceiveTimeout = Duration(seconds: 60);
 
 Future<RawApiResponse> _defaultTransport(String method, String path,
         {Object? data}) =>
-    EnhancedApiClient.instance.send(method, path,
-        data: data, receiveTimeout: coachReceiveTimeout);
+    EnhancedApiClient.instance
+        .send(method, path, data: data, receiveTimeout: coachReceiveTimeout);
 
 /// How a question to the coach ended.
 enum CoachOutcome {

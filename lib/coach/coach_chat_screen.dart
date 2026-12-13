@@ -69,6 +69,10 @@ class _CoachChatState extends State<CoachChat> {
   bool _sending = false;
   CoachResult? _problem;
 
+  /// The question that failed while something else was being typed. Null
+  /// when the failed question went back into the box instead.
+  String? _failedQuestion;
+
   @override
   void initState() {
     super.initState();
@@ -94,12 +98,25 @@ class _CoachChatState extends State<CoachChat> {
   Future<void> _send() async {
     if (!_canSend) return;
     final text = _controller.text.trim();
+    _controller.clear();
+    await _ask(text);
+  }
+
+  /// Resends the question that failed, exactly as it was, leaving whatever
+  /// has been typed since in the box.
+  Future<void> _retryFailed() async {
+    final text = _failedQuestion;
+    if (_sending || text == null) return;
+    await _ask(text);
+  }
+
+  Future<void> _ask(String text) async {
     setState(() {
       _messages.add(_Message(_Role.you, text));
       _sending = true;
       _problem = null;
+      _failedQuestion = null;
     });
-    _controller.clear();
     _scrollToNewest();
 
     final result = await widget.api.ask(text);
@@ -110,16 +127,20 @@ class _CoachChatState extends State<CoachChat> {
       if (answered) {
         _messages.add(_Message(_Role.coach, result.text!));
       } else {
-        // Not answered: take the question back off the list and put it back
-        // in the field, ahead of anything typed since, so nothing is lost
-        // and retrying is one tap.
+        // Not answered: take the question back off the list so nothing is
+        // lost. If the box is empty, put the question back there. If
+        // something has been typed since, leave it untouched (so an input
+        // method mid-word keeps its state) and keep the question on the
+        // panel, where Try again resends exactly that.
         _messages.removeLast();
-        final typedSince = _controller.text.trim();
-        final restored = typedSince.isEmpty ? text : '$text\n\n$typedSince';
-        _controller.value = TextEditingValue(
-          text: restored,
-          selection: TextSelection.collapsed(offset: restored.length),
-        );
+        if (_controller.text.trim().isEmpty) {
+          _controller.value = TextEditingValue(
+            text: text,
+            selection: TextSelection.collapsed(offset: text.length),
+          );
+        } else {
+          _failedQuestion = text;
+        }
         _problem = result;
       }
     });
@@ -169,7 +190,13 @@ class _CoachChatState extends State<CoachChat> {
   Widget build(BuildContext context) {
     final problem = _problem == null
         ? null
-        : _ProblemPanel(result: _problem!, onRetry: _canSend ? _send : null);
+        : _ProblemPanel(
+            result: _problem!,
+            failedQuestion: _failedQuestion,
+            onRetry: _failedQuestion != null
+                ? (_sending ? null : _retryFailed)
+                : (_canSend ? _send : null),
+          );
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
@@ -246,8 +273,8 @@ class _CoachChatState extends State<CoachChat> {
                     },
                     child: Actions(
                       actions: {
-                        _SendIntent: _SendAction(
-                            controller: _controller, onSend: _send),
+                        _SendIntent:
+                            _SendAction(controller: _controller, onSend: _send),
                       },
                       child: TextField(
                         controller: _controller,
@@ -481,12 +508,14 @@ class _Thinking extends StatelessWidget {
 }
 
 class _ProblemPanel extends StatelessWidget {
-  const _ProblemPanel({required this.result, required this.onRetry});
+  const _ProblemPanel(
+      {required this.result, required this.onRetry, this.failedQuestion});
 
   final CoachResult result;
   final VoidCallback? onRetry;
+  final String? failedQuestion;
 
-  static String messageFor(CoachResult r) {
+  static String messageFor(CoachResult r, {String? failedQuestion}) {
     switch (r.outcome) {
       case CoachOutcome.premiumRequired:
         return 'Coach chat is part of Premium, and this account doesn\'t '
@@ -502,9 +531,20 @@ class _ProblemPanel extends StatelessWidget {
             'Keep your message to ${CoachApi.maxLength} characters or fewer.';
       case CoachOutcome.failed:
       case CoachOutcome.answered:
+        if (failedQuestion != null) {
+          return 'Your coach couldn\'t answer "${_preview(failedQuestion)}" '
+              'just now. Try again sends it as it was, and what you\'re typing '
+              'stays in the box.';
+        }
         return 'Your coach couldn\'t answer just now. Your message is still '
             'in the box, so you can try again.';
     }
+  }
+
+  static String _preview(String text) {
+    final oneLine = text.replaceAll(RegExp(r'\s+'), ' ');
+    final chars = oneLine.characters;
+    return chars.length <= 60 ? oneLine : '${chars.take(57)}…';
   }
 
   @override
@@ -548,7 +588,8 @@ class _ProblemPanel extends StatelessWidget {
                     child: Icon(Icons.error_outline, color: tokens.danger)),
                 const SizedBox(width: Space.md),
                 Expanded(
-                  child: Text(messageFor(result),
+                  child: Text(
+                      messageFor(result, failedQuestion: failedQuestion),
                       style: context.typo.body.copyWith(color: tokens.ink)),
                 ),
               ],

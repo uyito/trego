@@ -12,11 +12,16 @@ import '../../widgets/core/trego_button.dart';
 /// fixed palette independent of light/dark surface tokens, so they're
 /// centralized here as the single source rather than scattered per-use.
 class _CategoryAccents {
-  static const fitness = Color(0xFF2196F3); // ALLOW-HEX: category accent, no token role
-  static const nutrition = Color(0xFF4CAF50); // ALLOW-HEX: category accent, no token role
-  static const recovery = Color(0xFF9C27B0); // ALLOW-HEX: category accent, no token role
-  static const lifestyle = Color(0xFFFF9800); // ALLOW-HEX: category accent, no token role
-  static const fallback = Color(0xFFFFEB3B); // ALLOW-HEX: category accent, no token role
+  static const fitness =
+      Color(0xFF2196F3); // ALLOW-HEX: category accent, no token role
+  static const nutrition =
+      Color(0xFF4CAF50); // ALLOW-HEX: category accent, no token role
+  static const recovery =
+      Color(0xFF9C27B0); // ALLOW-HEX: category accent, no token role
+  static const lifestyle =
+      Color(0xFFFF9800); // ALLOW-HEX: category accent, no token role
+  static const fallback =
+      Color(0xFFFFEB3B); // ALLOW-HEX: category accent, no token role
   _CategoryAccents._();
 }
 
@@ -24,27 +29,35 @@ class EnhancedRecommendationsScreen extends StatefulWidget {
   const EnhancedRecommendationsScreen({super.key});
 
   @override
-  State<EnhancedRecommendationsScreen> createState() => _EnhancedRecommendationsScreenState();
+  State<EnhancedRecommendationsScreen> createState() =>
+      _EnhancedRecommendationsScreenState();
 }
 
-class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsScreen> 
-    with TickerProviderStateMixin {
+class _EnhancedRecommendationsScreenState
+    extends State<EnhancedRecommendationsScreen> with TickerProviderStateMixin {
   final AICoachService _aiCoachService = AICoachService();
-  final PersonalizationService _personalizationService = PersonalizationService();
+  final PersonalizationService _personalizationService =
+      PersonalizationService();
   late TabController _tabController;
   late AnimationController _refreshController;
-  
+
   Map<String, dynamic>? _aiRecommendations;
   Map<String, dynamic>? _progressAnalysis;
   List<Map<String, dynamic>> _workoutRecommendations = [];
   List<Map<String, dynamic>> _nutritionRecommendations = [];
   Map<String, dynamic>? _insights;
-  
+
   bool _isLoading = true;
   String _selectedCategory = 'all';
   String _selectedPeriod = 'week';
 
-  final List<String> _categories = ['all', 'fitness', 'nutrition', 'recovery', 'lifestyle'];
+  final List<String> _categories = [
+    'all',
+    'fitness',
+    'nutrition',
+    'recovery',
+    'lifestyle'
+  ];
   final List<String> _periods = ['week', 'month', 'quarter'];
 
   @override
@@ -67,10 +80,11 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
 
   Future<void> _loadAllRecommendations() async {
     setState(() => _isLoading = true);
-    
+
     try {
       final futures = await Future.wait([
-        _aiCoachService.getRecommendations(category: _selectedCategory == 'all' ? null : _selectedCategory),
+        _aiCoachService.getRecommendations(
+            category: _selectedCategory == 'all' ? null : _selectedCategory),
         _aiCoachService.getProgressAnalysis(period: _selectedPeriod),
         _personalizationService.getPersonalizedWorkouts(count: 5),
         _personalizationService.getMealRecommendations(),
@@ -130,7 +144,8 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
             padding: const EdgeInsets.all(Space.lg),
             decoration: BoxDecoration(
               color: tokens.surface,
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(Radii.standardCard)),
+              borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(Radii.standardCard)),
               boxShadow: [
                 BoxShadow(
                   color: tokens.ink.withValues(alpha: 0.1),
@@ -142,41 +157,16 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'AI Recommendations',
-                        style: context.typo.title.copyWith(color: tokens.ink),
-                      ),
+                RecommendationsHeader(
+                  onAskCoach: _openCoachChat,
+                  refresh: RotationTransition(
+                    turns: _refreshController,
+                    child: IconButton(
+                      tooltip: 'Refresh recommendations',
+                      icon: Icon(Icons.refresh, color: tokens.ink),
+                      onPressed: _refreshRecommendations,
                     ),
-                    // A labelled button where there's room; an icon with a
-                    // tooltip on narrow screens so the title can stay whole.
-                    if (MediaQuery.sizeOf(context).width /
-                            MediaQuery.textScalerOf(context).scale(1) >=
-                        400)
-                      TregoButton(
-                        label: 'Ask coach',
-                        variant: TregoButtonVariant.secondary,
-                        size: TregoButtonSize.lg,
-                        leadingIcon: Icons.forum_outlined,
-                        onPressed: _openCoachChat,
-                      )
-                    else
-                      IconButton(
-                        tooltip: 'Ask coach',
-                        icon: Icon(Icons.forum_outlined, color: tokens.ink),
-                        onPressed: _openCoachChat,
-                      ),
-                    RotationTransition(
-                      turns: _refreshController,
-                      child: IconButton(
-                        tooltip: 'Refresh recommendations',
-                        icon: Icon(Icons.refresh, color: tokens.ink),
-                        onPressed: _refreshRecommendations,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
                 const SizedBox(height: Space.md),
                 Row(
@@ -251,20 +241,26 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: context.typo.body.copyWith(fontWeight: FontWeight.w500, color: tokens.ink)),
+        Text(label,
+            style: context.typo.body
+                .copyWith(fontWeight: FontWeight.w500, color: tokens.ink)),
         const SizedBox(height: Space.xs),
         DropdownButtonFormField<String>(
           value: value,
-          items: options.map((option) => DropdownMenuItem(
-            value: option,
-            child: Text(option.toUpperCase(), style: context.typo.body.copyWith(color: tokens.ink)),
-          )).toList(),
+          items: options
+              .map((option) => DropdownMenuItem(
+                    value: option,
+                    child: Text(option.toUpperCase(),
+                        style: context.typo.body.copyWith(color: tokens.ink)),
+                  ))
+              .toList(),
           onChanged: (newValue) {
             onChanged(newValue);
             _loadAllRecommendations();
           },
           decoration: InputDecoration(
-            contentPadding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
+            contentPadding: const EdgeInsets.symmetric(
+                horizontal: Space.md, vertical: Space.sm),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(Radii.button),
               borderSide: BorderSide(color: tokens.border),
@@ -332,31 +328,33 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
             if (analysis['metrics'] != null) ...[
               Text(
                 'Key Metrics',
-                style: context.typo.body.copyWith(fontWeight: FontWeight.w600, color: tokens.ink),
+                style: context.typo.body
+                    .copyWith(fontWeight: FontWeight.w600, color: tokens.ink),
               ),
               const SizedBox(height: Space.sm),
               ...((analysis['metrics'] as List).map((metric) => Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2.0),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: tokens.brand,
-                        shape: BoxShape.circle,
-                      ),
+                    padding: const EdgeInsets.symmetric(vertical: 2.0),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: tokens.brand,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: Space.sm),
+                        Expanded(
+                          child: Text(
+                            '${metric['name']}: ${metric['value']} ${metric['unit'] ?? ''}',
+                            style:
+                                context.typo.body.copyWith(color: tokens.ink),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: Space.sm),
-                    Expanded(
-                      child: Text(
-                        '${metric['name']}: ${metric['value']} ${metric['unit'] ?? ''}',
-                        style: context.typo.body.copyWith(color: tokens.ink),
-                      ),
-                    ),
-                  ],
-                ),
-              ))),
+                  ))),
             ],
           ],
         ),
@@ -387,7 +385,8 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
             ),
             const SizedBox(height: Space.md),
             if (recommendations['recommendations'] != null)
-              ...((recommendations['recommendations'] as List).map((rec) => _buildRecommendationItem(rec))),
+              ...((recommendations['recommendations'] as List)
+                  .map((rec) => _buildRecommendationItem(rec))),
           ],
         ),
       ),
@@ -413,7 +412,8 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
               Expanded(
                 child: Text(
                   recommendation['title'] ?? 'Recommendation',
-                  style: context.typo.body.copyWith(fontWeight: FontWeight.w600, color: tokens.ink),
+                  style: context.typo.body
+                      .copyWith(fontWeight: FontWeight.w600, color: tokens.ink),
                 ),
               ),
               if (recommendation['priority'] != null)
@@ -422,7 +422,8 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
                     recommendation['priority'],
                     style: context.typo.bodySmall.copyWith(color: tokens.ink),
                   ),
-                  backgroundColor: _getPriorityColor(recommendation['priority']),
+                  backgroundColor:
+                      _getPriorityColor(recommendation['priority']),
                 ),
             ],
           ),
@@ -449,21 +450,31 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
 
   Widget _getRecommendationIcon(String? category) {
     switch (category) {
-      case 'fitness': return const Icon(Icons.fitness_center, color: _CategoryAccents.fitness);
-      case 'nutrition': return const Icon(Icons.restaurant, color: _CategoryAccents.nutrition);
-      case 'recovery': return const Icon(Icons.bed, color: _CategoryAccents.recovery);
-      case 'lifestyle': return const Icon(Icons.psychology, color: _CategoryAccents.lifestyle);
-      default: return const Icon(Icons.lightbulb, color: _CategoryAccents.fallback);
+      case 'fitness':
+        return const Icon(Icons.fitness_center,
+            color: _CategoryAccents.fitness);
+      case 'nutrition':
+        return const Icon(Icons.restaurant, color: _CategoryAccents.nutrition);
+      case 'recovery':
+        return const Icon(Icons.bed, color: _CategoryAccents.recovery);
+      case 'lifestyle':
+        return const Icon(Icons.psychology, color: _CategoryAccents.lifestyle);
+      default:
+        return const Icon(Icons.lightbulb, color: _CategoryAccents.fallback);
     }
   }
 
   Color _getPriorityColor(String priority) {
     final tokens = context.tokens;
     switch (priority.toLowerCase()) {
-      case 'high': return tokens.danger.withValues(alpha: 0.2);
-      case 'medium': return _CategoryAccents.lifestyle.withValues(alpha: 0.2);
-      case 'low': return tokens.success.withValues(alpha: 0.2);
-      default: return tokens.inkMuted.withValues(alpha: 0.2);
+      case 'high':
+        return tokens.danger.withValues(alpha: 0.2);
+      case 'medium':
+        return _CategoryAccents.lifestyle.withValues(alpha: 0.2);
+      case 'low':
+        return tokens.success.withValues(alpha: 0.2);
+      default:
+        return tokens.inkMuted.withValues(alpha: 0.2);
     }
   }
 
@@ -485,8 +496,10 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
           color: tokens.surface,
           margin: const EdgeInsets.only(bottom: Space.md),
           child: ListTile(
-            leading: const Icon(Icons.fitness_center, color: _CategoryAccents.fitness),
-            title: Text(workout['name'] ?? 'Workout', style: context.typo.body.copyWith(color: tokens.ink)),
+            leading: const Icon(Icons.fitness_center,
+                color: _CategoryAccents.fitness),
+            title: Text(workout['name'] ?? 'Workout',
+                style: context.typo.body.copyWith(color: tokens.ink)),
             subtitle: Text(
               '${workout['duration'] ?? 0} min • ${workout['difficulty'] ?? 'Medium'}',
               style: context.typo.bodySmall.copyWith(color: tokens.inkMuted),
@@ -510,8 +523,10 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
           color: tokens.surface,
           margin: const EdgeInsets.only(bottom: Space.md),
           child: ListTile(
-            leading: const Icon(Icons.restaurant, color: _CategoryAccents.nutrition),
-            title: Text(meal['name'] ?? 'Meal', style: context.typo.body.copyWith(color: tokens.ink)),
+            leading:
+                const Icon(Icons.restaurant, color: _CategoryAccents.nutrition),
+            title: Text(meal['name'] ?? 'Meal',
+                style: context.typo.body.copyWith(color: tokens.ink)),
             subtitle: Text(
               '${meal['calories'] ?? 0} kcal • ${meal['prepTime'] ?? 0} min',
               style: context.typo.bodySmall.copyWith(color: tokens.inkMuted),
@@ -527,7 +542,9 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
   Widget _buildInsightsTab() {
     final tokens = context.tokens;
     if (_insights == null) {
-      return Center(child: Text('No insights available', style: context.typo.body.copyWith(color: tokens.inkMuted)));
+      return Center(
+          child: Text('No insights available',
+              style: context.typo.body.copyWith(color: tokens.inkMuted)));
     }
 
     return SingleChildScrollView(
@@ -544,10 +561,12 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
                   children: [
                     Text(
                       'Personal Insights',
-                      style: context.typo.titleSmall.copyWith(color: tokens.ink),
+                      style:
+                          context.typo.titleSmall.copyWith(color: tokens.ink),
                     ),
                     const SizedBox(height: Space.sm),
-                    Text(_insights!['summary'], style: context.typo.body.copyWith(color: tokens.ink)),
+                    Text(_insights!['summary'],
+                        style: context.typo.body.copyWith(color: tokens.ink)),
                   ],
                 ),
               ),
@@ -570,5 +589,57 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Opening meal: ${meal['name']}')),
     );
+  }
+}
+
+/// The title row: "Ask coach" is a labelled button when the row has room for
+/// it, and an icon with a tooltip when it is narrow or the text is large, so
+/// the title stays whole.
+@visibleForTesting
+class RecommendationsHeader extends StatelessWidget {
+  const RecommendationsHeader(
+      {super.key, required this.onAskCoach, required this.refresh});
+
+  /// Room, in unscaled logical pixels, the row needs to show the label.
+  static const labelBreakpoint = 500.0;
+
+  final VoidCallback onAskCoach;
+  final Widget refresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return LayoutBuilder(builder: (context, constraints) {
+      const base = 16.0;
+      final scale = MediaQuery.textScalerOf(context).scale(base) / base;
+      final roomy = constraints.maxWidth / scale >= labelBreakpoint;
+      return Row(
+        children: [
+          Expanded(
+            child: Text(
+              'AI Recommendations',
+              style: context.typo.title.copyWith(color: tokens.ink),
+            ),
+          ),
+          if (roomy)
+            TregoButton(
+              key: const ValueKey('ask-coach-button'),
+              label: 'Ask coach',
+              variant: TregoButtonVariant.secondary,
+              size: TregoButtonSize.lg,
+              leadingIcon: Icons.forum_outlined,
+              onPressed: onAskCoach,
+            )
+          else
+            IconButton(
+              key: const ValueKey('ask-coach-icon'),
+              tooltip: 'Ask coach',
+              icon: Icon(Icons.forum_outlined, color: tokens.ink),
+              onPressed: onAskCoach,
+            ),
+          refresh,
+        ],
+      );
+    });
   }
 }

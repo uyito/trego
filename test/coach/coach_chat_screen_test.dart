@@ -22,7 +22,8 @@ class FakeCoach {
         asked.add((data as Map)['message'] as String);
         if (hold != null) await hold!.future;
         return replies.isEmpty
-            ? const RawApiResponse(200, {'success': true, 'data': 'Coach says hi'})
+            ? const RawApiResponse(
+                200, {'success': true, 'data': 'Coach says hi'})
             : replies.removeAt(0);
       });
 }
@@ -37,9 +38,8 @@ void main() {
     final backend = FakeBillingBackend()..standard(subscription: subscription);
     final billing = backend.provider();
     addTearDown(billing.dispose);
-    await tester.pumpWidget(billingApp(
-        CoachChatScreen(api: coach.api()), billing,
-        mode: mode));
+    await tester.pumpWidget(
+        billingApp(CoachChatScreen(api: coach.api()), billing, mode: mode));
     await tester.pumpAndSettle();
     return (coach, backend);
   }
@@ -130,8 +130,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining("couldn't answer just now"), findsOneWidget);
-    expect(tester.widget<TextField>(field()).controller!.text,
-        'Squat form tips');
+    expect(
+        tester.widget<TextField>(field()).controller!.text, 'Squat form tips');
     expect(find.text('Squat form tips'), findsOneWidget,
         reason: 'only in the box, not also in the transcript');
 
@@ -217,7 +217,8 @@ void main() {
       await expectLater(tester, meetsGuideline(textContrastGuideline));
 
       final answer = tester.getSemantics(find
-          .ancestor(of: find.text('Coach says hi'), matching: find.byType(Semantics))
+          .ancestor(
+              of: find.text('Coach says hi'), matching: find.byType(Semantics))
           .first);
       expect(answer.label, contains('Coach said'));
       handle.dispose();
@@ -257,9 +258,70 @@ void main() {
     await tester.pump();
     coach.hold!.complete();
     await tester.pumpAndSettle();
-    expect(tester.widget<TextField>(field()).controller!.text,
-        'First question\n\nSecond thought');
-    expect(find.textContaining("couldn't answer just now"), findsOneWidget);
+    // What was typed since stays as it was; the failed question waits on
+    // the panel instead of being merged into the box.
+    expect(
+        tester.widget<TextField>(field()).controller!.text, 'Second thought');
+    expect(find.textContaining('"First question"'), findsOneWidget);
+
+    // Try again resends exactly the failed question and keeps the box.
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(coach.asked, ['First question', 'First question']);
+    expect(find.text('Coach says hi'), findsOneWidget);
+    expect(
+        tester.widget<TextField>(field()).controller!.text, 'Second thought');
+  });
+
+  testWidgets('a failed question can be retried even when the box is full',
+      (tester) async {
+    final (coach, _) = await pumpChat(tester);
+    coach.hold = Completer();
+    coach.replies.add(const RawApiResponse(503, {
+      'success': false,
+      'error': {'code': 'AI_COACH_CHAT_002', 'message': 'down'}
+    }));
+    await tester.enterText(field(), 'Short question');
+    await tester.pump();
+    await tester.tap(sendButton());
+    await tester.pump();
+    final long = 'x' * (CoachApi.maxLength + 5);
+    await tester.enterText(field(), long);
+    await tester.pump();
+    coach.hold!.complete();
+    coach.hold = null;
+    await tester.pumpAndSettle();
+    // Nothing went over the limit by merging, and Try again still works.
+    expect(tester.widget<TextField>(field()).controller!.text, long);
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(coach.asked.last, 'Short question');
+    expect(find.text('Coach says hi'), findsOneWidget);
+  });
+
+  testWidgets('restoring the question leaves an input method mid-word alone',
+      (tester) async {
+    final (coach, _) = await pumpChat(tester);
+    coach.hold = Completer();
+    coach.replies.add(const RawApiResponse(503, {
+      'success': false,
+      'error': {'code': 'AI_COACH_CHAT_002', 'message': 'down'}
+    }));
+    await tester.enterText(field(), 'Question');
+    await tester.pump();
+    await tester.tap(sendButton());
+    await tester.pump();
+    final controller = tester.widget<TextField>(field()).controller!;
+    controller.value = const TextEditingValue(
+      text: 'にほ',
+      selection: TextSelection.collapsed(offset: 2),
+      composing: TextRange(start: 0, end: 2),
+    );
+    await tester.pump();
+    coach.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(controller.value.composing, const TextRange(start: 0, end: 2));
+    expect(controller.text, 'にほ');
   });
 
   testWidgets('a long answer opens at its first line', (tester) async {

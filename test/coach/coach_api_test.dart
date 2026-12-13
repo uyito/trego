@@ -19,8 +19,7 @@ void main() {
         'error': {'code': code, 'message': message},
       };
 
-  test('sends the trimmed text as "message" and returns the answer',
-      () async {
+  test('sends the trimmed text as "message" and returns the answer', () async {
     final api = apiReplying(() => const RawApiResponse(200, {
           'success': true,
           'message': 'AI coach response generated',
@@ -52,8 +51,10 @@ void main() {
       CoachOutcome.premiumRequired
     ),
     'service refuses for no subscription': (
-      RawApiResponse(403, error('ACCESS_DENIED',
-          'AI Coach chat requires premium subscription')),
+      RawApiResponse(
+          403,
+          error(
+              'ACCESS_DENIED', 'AI Coach chat requires premium subscription')),
       CoachOutcome.premiumRequired
     ),
     'no fitness profile': (
@@ -65,8 +66,8 @@ void main() {
       CoachOutcome.failed
     ),
     'too long (server)': (
-      RawApiResponse(400, error('VAL_008',
-          'Keep your message to 1000 characters or fewer')),
+      RawApiResponse(400,
+          error('VAL_008', 'Keep your message to 1000 characters or fewer')),
       CoachOutcome.invalid
     ),
     'signed out': (
@@ -74,8 +75,8 @@ void main() {
       CoachOutcome.signInAgain
     ),
     'server error': (
-      RawApiResponse(400, error('AI_COACH_CHAT_001',
-          'Failed to get AI coach response')),
+      RawApiResponse(
+          400, error('AI_COACH_CHAT_001', 'Failed to get AI coach response')),
       CoachOutcome.failed
     ),
     'empty answer': (

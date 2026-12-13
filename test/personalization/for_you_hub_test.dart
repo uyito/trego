@@ -37,7 +37,9 @@ void main() {
       // the test ends.
       await tester.runAsync(() async {
         await tester.pumpWidget(ChangeNotifierProvider<BillingProvider>(
-          create: (_) => (FakeBillingBackend()..standard(subscription: individualJson)).provider(),
+          create: (_) => (FakeBillingBackend()
+                ..standard(subscription: individualJson))
+              .provider(),
           child: testApp(const ForYouHub()),
         ));
         await tester.pump();
@@ -74,14 +76,16 @@ void main() {
     }
   });
 
-  testWidgets('free users see the Premium prompt instead of AI recommendations', (tester) async {
+  testWidgets('free users see the Premium prompt instead of AI recommendations',
+      (tester) async {
     await tester.pumpWidget(ChangeNotifierProvider<BillingProvider>(
       create: (_) => (FakeBillingBackend()..standard()).provider(),
       child: testApp(const ForYouHub()),
     ));
     await tester.pump();
     await tester.pump();
-    expect(find.text('AI recommendations is a Premium feature'), findsOneWidget);
+    expect(
+        find.text('AI recommendations is a Premium feature'), findsOneWidget);
     expect(find.byType(EnhancedRecommendationsScreen), findsNothing);
   });
 }
