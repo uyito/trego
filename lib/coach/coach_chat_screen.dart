@@ -120,6 +120,11 @@ class _CoachChatState extends State<CoachChat> {
   }
 
   Future<void> _ask(String text) async {
+    // Keep typing in the box. Send and Try again turn off while the coach
+    // thinks, and a button that loses its focus that way can leave the box
+    // looking focused without taking keys (seen on the web build), so the
+    // box takes focus back before either button turns off.
+    _focusNode.requestFocus();
     setState(() {
       _messages.add(_Message(_Role.you, text));
       _sending = true;
@@ -419,13 +424,23 @@ class _EmptyState extends StatelessWidget {
             runSpacing: Space.sm,
             children: [
               for (final s in coachSuggestions)
-                ActionChip(
-                  label: Text(s,
-                      style: context.typo.body.copyWith(color: tokens.ink)),
-                  backgroundColor: tokens.surface,
-                  side: BorderSide(color: tokens.border),
-                  materialTapTargetSize: MaterialTapTargetSize.padded,
-                  onPressed: () => onSuggestion(s),
+                // A chip carries a selected state, which the web reads out
+                // as a checkbox; these only fill the box, so they are
+                // announced as plain buttons.
+                Semantics(
+                  container: true,
+                  button: true,
+                  label: s,
+                  onTap: () => onSuggestion(s),
+                  excludeSemantics: true,
+                  child: ActionChip(
+                    label: Text(s,
+                        style: context.typo.body.copyWith(color: tokens.ink)),
+                    backgroundColor: tokens.surface,
+                    side: BorderSide(color: tokens.border),
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    onPressed: () => onSuggestion(s),
+                  ),
                 ),
             ],
           ),

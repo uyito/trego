@@ -98,6 +98,62 @@ void main() {
         reason: 'answers can be copied');
   });
 
+  testWidgets('the box keeps focus after Send and Try again', (tester) async {
+    final (coach, _) = await pumpChat(tester);
+    bool boxHasFocus() => tester
+        .widget<EditableText>(
+            find.descendant(of: field(), matching: find.byType(EditableText)))
+        .focusNode
+        .hasFocus;
+
+    coach.hold = Completer();
+    await tester.enterText(field(), 'First');
+    await tester.pump();
+    // Put focus on the Send button, as a click or Tab does on the web.
+    Focus.of(tester.element(find.byIcon(Icons.send))).requestFocus();
+    await tester.pump();
+    expect(boxHasFocus(), isFalse);
+
+    await tester.tap(sendButton());
+    await tester.pump();
+    expect(boxHasFocus(), isTrue, reason: 'Send hands focus back to the box');
+    coach.hold!.complete();
+    coach.hold = null;
+    await tester.pumpAndSettle();
+    expect(boxHasFocus(), isTrue);
+
+    coach.replies.add(const RawApiResponse(503, {
+      'success': false,
+      'error': {'code': 'AI_COACH_CHAT_002', 'message': 'busy'}
+    }));
+    await tester.enterText(field(), 'Second');
+    await tester.pump();
+    await tester.tap(sendButton());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(boxHasFocus(), isTrue, reason: 'Try again does the same');
+  });
+
+  testWidgets('suggestions read as buttons, not checkboxes', (tester) async {
+    final handle = tester.ensureSemantics();
+    final (coach, _) = await pumpChat(tester);
+    final chip = tester.getSemantics(find.byType(ActionChip).first);
+    expect(
+        chip,
+        matchesSemantics(
+          label: coachSuggestions.first,
+          isButton: true,
+          hasTapAction: true,
+        ));
+    await tester.tap(find.byType(ActionChip).first);
+    await tester.pump();
+    expect(tester.widget<TextField>(field()).controller!.text,
+        coachSuggestions.first);
+    expect(coach.asked, isEmpty);
+    handle.dispose();
+  });
+
   testWidgets('Enter sends; Shift+Enter does not', (tester) async {
     final (coach, _) = await pumpChat(tester);
     await tester.tap(field());
