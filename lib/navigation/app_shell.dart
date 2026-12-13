@@ -4,12 +4,12 @@ import '../metrics/metrics_provider.dart';
 import '../notifications/notifications_provider.dart';
 import '../nutrition/nutrition_hub.dart';
 import '../screens/home_screen.dart';
-import '../screens/record/record_flow.dart';
 import '../screens/you_screen.dart';
 import '../social/screens/social_feed_screen.dart';
 import '../social/screens/social_hub_screen.dart';
 import '../social/social_service.dart';
 import '../shared/theme/context_tokens.dart';
+import 'quick_start_sheet.dart';
 import 'tab_config.dart';
 
 class AppShell extends StatefulWidget {
@@ -71,14 +71,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     }
   }
 
-  void _openRecord() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => const RecordFlow(),
-      ),
-    );
-  }
+  /// The center button opens a choice (run, any other workout, or a plan)
+  /// instead of going straight to GPS, so non-runners aren't stranded.
+  void _openRecord() => showQuickStartSheet(context);
 
   @override
   Widget build(BuildContext context) {
@@ -175,7 +170,7 @@ class _NavItem extends StatelessWidget {
             style: context.typo.label.copyWith(
               color: color,
               letterSpacing: 0,
-              fontSize: 10,
+              fontSize: 12,
             ),
           ),
         ],
@@ -195,7 +190,7 @@ class _RecordButton extends StatelessWidget {
       width: 80,
       child: Center(
         child: Semantics(
-          label: 'Start recording a workout',
+          label: 'Start a workout',
           button: true,
           child: InkWell(
             key: const Key('shell-record-button'),

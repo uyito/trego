@@ -10,6 +10,7 @@ import '../metrics/widgets/goal_progress_card.dart';
 import '../metrics/widgets/recent_pr_card.dart';
 import '../metrics/widgets/weekly_sparkline.dart';
 import '../metrics/widgets/weekly_stat_strip.dart';
+import '../navigation/quick_start_sheet.dart';
 import '../navigation/tab_config.dart';
 import '../notifications/notifications_provider.dart';
 import '../notifications/notifications_screen.dart';
@@ -74,7 +75,8 @@ class HomeScreen extends StatelessWidget {
               child: WorkoutHeroCard(
                 todayLabel: today?.todayLabel ?? 'Today',
                 title: today?.title ?? 'No plan yet',
-                metaLine: today?.metaLine ?? 'Quick-start a run from Record',
+                metaLine: today?.metaLine ??
+                    'Pick a plan, or tap Record to start any workout',
                 ctaLabel: today == null ? 'Browse plans' : 'Start Workout',
                 isEmpty: today == null,
                 onStart: () {
@@ -83,12 +85,7 @@ class HomeScreen extends StatelessWidget {
                       MaterialPageRoute(builder: (_) => const WorkoutHub()),
                     );
                   } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text(
-                            'Start a run from the Record button in the bottom bar.'),
-                      ),
-                    );
+                    showQuickStartSheet(context);
                   }
                 },
               ),

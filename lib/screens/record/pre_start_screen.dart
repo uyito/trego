@@ -51,10 +51,11 @@ class PreStartScreen extends StatelessWidget {
               child: Row(children: [
                 const Text('🏃', style: TextStyle(fontSize: 22)),
                 const SizedBox(width: Space.sm),
+                // No chevron: the sport can't be changed here yet, so the row
+                // must not look tappable.
                 Expanded(
                   child: Text('Running', style: context.typo.titleSmall),
                 ),
-                Icon(Icons.chevron_right, color: tokens.inkMuted),
               ]),
             ),
             const SizedBox(height: Space.md),

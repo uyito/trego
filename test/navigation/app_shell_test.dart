@@ -144,7 +144,8 @@ void main() {
     });
   });
 
-  testWidgets('bottom nav shows Home, Nutrition, Feed, You (no Plan)', (tester) async {
+  testWidgets('bottom nav shows Home, Nutrition, Feed, You (no Plan)',
+      (tester) async {
     await _runIgnoringFirebaseErrors(() async {
       await tester.pumpWidget(_wrap(const AppShell()));
       await tester.pump();
@@ -174,7 +175,8 @@ void main() {
     });
   });
 
-  testWidgets('tapping Nutrition tab shows the Nutrition hub tabs', (tester) async {
+  testWidgets('tapping Nutrition tab shows the Nutrition hub tabs',
+      (tester) async {
     await _runIgnoringFirebaseErrors(() async {
       await tester.pumpWidget(_wrap(const AppShell()));
       await tester.tap(find.text('Nutrition'));
@@ -194,12 +196,51 @@ void main() {
     });
   });
 
-  testWidgets('tapping center Record button opens modal', (tester) async {
+  testWidgets('center Record button opens the quick-start choice',
+      (tester) async {
     await _runIgnoringFirebaseErrors(() async {
       await tester.pumpWidget(_wrap(const AppShell()));
       await tester.tap(find.byKey(const Key('shell-record-button')));
       await tester.pumpAndSettle();
+      expect(find.text('Start a workout'), findsOneWidget);
+      expect(find.byKey(const Key('quick-start-run')), findsOneWidget);
+      expect(find.byKey(const Key('quick-start-log')), findsOneWidget);
+      expect(find.byKey(const Key('quick-start-plans')), findsOneWidget);
+    });
+  });
+
+  testWidgets('Record a run opens the GPS record flow', (tester) async {
+    await _runIgnoringFirebaseErrors(() async {
+      await tester.pumpWidget(_wrap(const AppShell()));
+      await tester.tap(find.byKey(const Key('shell-record-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('quick-start-run')));
+      await tester.pumpAndSettle();
       expect(find.text('Ready'), findsOneWidget);
+    });
+  });
+
+  testWidgets('Log a workout opens the activity list', (tester) async {
+    await _runIgnoringFirebaseErrors(() async {
+      await tester.pumpWidget(_wrap(const AppShell()));
+      await tester.tap(find.byKey(const Key('shell-record-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('quick-start-log')));
+      await tester.pumpAndSettle();
+      expect(find.text('Log Activity'), findsOneWidget);
+      expect(find.byKey(const Key('activity-running')), findsOneWidget);
+    });
+  });
+
+  testWidgets('Cancel closes the quick-start sheet', (tester) async {
+    await _runIgnoringFirebaseErrors(() async {
+      await tester.pumpWidget(_wrap(const AppShell()));
+      await tester.tap(find.byKey(const Key('shell-record-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('quick-start-cancel')));
+      await tester.pumpAndSettle();
+      expect(find.text('Start a workout'), findsNothing);
+      expect(find.text('Ready'), findsNothing);
     });
   });
 }
