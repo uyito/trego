@@ -323,7 +323,7 @@ class _FriendsScreenState extends State<FriendsScreen> with SingleTickerProvider
             TextField(
               controller: searchController,
               decoration: InputDecoration(
-                labelText: 'Add by username or email',
+                labelText: 'Username or email',
                 border: OutlineInputBorder(),
                 prefixIcon: Icon(Icons.person_search),
               ),

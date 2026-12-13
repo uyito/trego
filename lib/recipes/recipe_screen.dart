@@ -153,12 +153,15 @@ class _RecipeScreenState extends State<RecipeScreen> {
               children: [
                 // The robot and person circles that sat here looked like
                 // buttons but did nothing, so they are gone.
-                Expanded(
-                  child: Text(
-                    _userFirstName == 'User' ? 'Hi' : 'Hi, $_userFirstName',
-                    style: context.typo.title,
+                // With no name to greet, a bare "Hi" reads as unfinished, so the
+                // line is left out and the question below opens the screen.
+                if (_userFirstName != 'User')
+                  Expanded(
+                    child: Text(
+                      'Hi, $_userFirstName',
+                      style: context.typo.title,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -389,7 +392,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
                                 ),
                                 padding: const EdgeInsets.symmetric(vertical: Space.md),
                               ),
-                              child: Text('Cook Now', style: context.typo.button),
+                              child: Text('Cook Now', style: context.typo.button.copyWith(color: tokens.onBrand)),
                             ),
                           ),
                         ],
