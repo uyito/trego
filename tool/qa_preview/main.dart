@@ -8,7 +8,8 @@
 // Sign up screens. Those talk to the live Firebase project: never submit
 // Sign up or Forgot password there, and sign in only with a made-up
 // example.com address, which fails and shows the error path. Add
-// ?plan=premium for a Premium account (coach chat answers from a stand-in).
+// ?plan=premium for a Premium account (coach chat answers from a stand-in);
+// add &open=coach to open Ask your coach directly.
 //
 // Never ship this build: it is for QA only.
 import 'package:firebase_core/firebase_core.dart';
@@ -23,6 +24,7 @@ import 'package:trego/billing/billing_api.dart';
 import 'package:trego/billing/billing_models.dart';
 import 'package:trego/billing/billing_provider.dart';
 import 'package:trego/coach/coach_api.dart';
+import 'package:trego/coach/coach_chat_screen.dart';
 import 'package:trego/firebase_options.dart';
 import 'package:trego/metrics/metrics_api_client.dart';
 import 'package:trego/metrics/metrics_models.dart';
@@ -62,6 +64,7 @@ Future<void> main() async {
   // and Sign up screens (see the note at the top before submitting any).
   _startSignedOut = Uri.base.queryParameters['mode'] == 'signedout';
   _qaPremium = Uri.base.queryParameters['plan'] == 'premium';
+  _openCoach = Uri.base.queryParameters['open'] == 'coach';
   // The coach answers from here, so a click-through never reaches the AI
   // provider. Type "fail" to see the error path.
   CoachApi.debugTransportOverride = (method, path, {data}) async {
@@ -90,6 +93,11 @@ bool _startSignedOut = false;
 
 /// ?plan=premium: the stand-in account has Premium (a trial).
 bool _qaPremium = false;
+
+/// ?open=coach: opens Ask your coach over Home, as the For You header's
+/// Ask coach button does. For You itself needs a real Firebase sign-in,
+/// which this preview doesn't have, so it can't be reached from there.
+bool _openCoach = false;
 
 class _QaAppState extends ChangeNotifier implements AppStateProvider {
   bool _authed = !_startSignedOut;
@@ -261,6 +269,13 @@ class _QaAppStateWidget extends State<_QaApp> {
   void initState() {
     super.initState();
     _appearance.load();
+    if (_openCoach && !_startSignedOut) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        PushService.navigatorKey.currentState?.push(
+          MaterialPageRoute(builder: (_) => const CoachChatScreen()),
+        );
+      });
+    }
   }
 
   @override
