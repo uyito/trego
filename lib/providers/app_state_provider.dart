@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import '../auth/auth_service.dart';
 import '../shared/api_client.dart';
@@ -40,8 +42,11 @@ class AppStateProvider extends ChangeNotifier {
       // Load auth token
       await _apiClient.loadAuthToken();
       
-      // Check server health
-      await _checkServerHealth();
+      // Check server health in the background. Startup doesn't wait on the
+      // server: a slow or unreachable server used to hold everyone on the
+      // loading screen for the full network timeout. If the check fails,
+      // the server banner shows over the app instead.
+      unawaited(_checkServerHealth());
       
       // Listen to auth state changes
       _authService.authStateChanges.listen(_onAuthStateChanged);

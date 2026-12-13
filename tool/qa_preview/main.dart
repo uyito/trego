@@ -55,6 +55,15 @@ Future<void> main() async {
         'message': 'Please sign in again before deleting your account.',
       });
   final mode = Uri.base.queryParameters['mode'];
+  if (mode == 'signedout') {
+    // Start Firebase the way lib/main.dart does, so the real signed-out
+    // screens load. Nothing here signs in or creates an account.
+    try {
+      await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    } catch (e) {
+      debugPrint('QA preview: Firebase did not start: $e');
+    }
+  }
   runApp(mode == 'signedout' ? const TregoApp() : const _QaApp());
 }
 
