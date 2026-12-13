@@ -120,7 +120,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                 Text(
                   'Deleting your account removes your profile, workouts, '
                   'runs and routes, meals and pantry, posts, friends, and '
-                  'any clubs you own. You\'ll be signed out on every device.',
+                  'any clubs you own. Members of clubs you own will lose '
+                  'those clubs too. You\'ll be signed out on every device.',
                   style: typo.body.copyWith(color: tokens.ink),
                 ),
                 const SizedBox(height: Space.md),

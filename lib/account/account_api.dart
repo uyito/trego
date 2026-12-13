@@ -38,6 +38,10 @@ class AccountDeletionResult {
 }
 
 /// Client for the backend's account endpoint (DELETE /auth/account).
+///
+/// On 200 the server has already removed the user's data and their Firebase
+/// account; the app only signs out locally. 409 means a live subscription
+/// or open checkout (theirs or a club they own) must be cancelled first.
 class AccountApi {
   final AccountTransport _send;
 
@@ -47,7 +51,9 @@ class AccountApi {
   Future<AccountDeletionResult> deleteAccount() async {
     final RawApiResponse response;
     try {
-      response = await _send('DELETE', '/auth/account');
+      // The server refuses (400) without an explicit confirmation.
+      response = await _send('DELETE', '/auth/account',
+          data: const {'confirmDeletion': 'true'});
     } catch (_) {
       // Network failure (DioException) or anything unexpected.
       return const AccountDeletionResult(AccountDeletionOutcome.failed);

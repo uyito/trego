@@ -14,12 +14,14 @@ class _FakeTransport {
   int? status;
   Object? body;
   final calls = <String>[];
+  final bodies = <Object?>[];
 
   _FakeTransport(this.status, [this.body]);
 
   Future<RawApiResponse> call(String method, String path,
       {Object? data}) async {
     calls.add('$method $path');
+    bodies.add(data);
     if (status == null) {
       throw DioException(requestOptions: RequestOptions(path: path));
     }
@@ -40,6 +42,9 @@ void main() {
       final t = _FakeTransport(200, {'success': true});
       await AccountApi(transport: t.call).deleteAccount();
       expect(t.calls, ['DELETE /auth/account']);
+      expect(t.bodies, [
+        {'confirmDeletion': 'true'}
+      ]);
     });
 
     test('2xx is deleted, 204 with no body too', () async {
