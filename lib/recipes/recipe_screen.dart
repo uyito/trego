@@ -8,7 +8,10 @@ import '../widgets/core/trego_button.dart';
 import '../widgets/core/trego_scaffold.dart';
 
 class RecipeScreen extends StatefulWidget {
-  const RecipeScreen({super.key});
+  const RecipeScreen({super.key, this.service});
+
+  /// Where recipes come from. Tests pass a stand-in; the app leaves it null.
+  final RecipeService? service;
 
   @override
   State<RecipeScreen> createState() => _RecipeScreenState();
@@ -26,34 +29,19 @@ class _RecipeScreenState extends State<RecipeScreen> {
   // The recipe the detail view shows: the card that was tapped, or the
   // latest generated one.
   Map<String, dynamic>? _detailRecipe;
-  // Goes up each time the user leaves the detail view, so a recipe that
-  // arrives after they left doesn't pull them back into it.
-  int _leftDetail = 0;
+  // Goes up whenever the user opens a card, goes Back or asks for a new
+  // recipe. A recipe that arrives after any of those is kept but doesn't
+  // replace what the user is looking at.
+  int _detailRequest = 0;
   // Lazily constructed: these touch Firebase/network on first access, which
   // must not happen synchronously during State construction (it would crash
   // build() before a frame is ever produced, including in test hosts where
   // Firebase isn't initialized).
-  late final RecipeService _recipeService = RecipeService();
+  late final RecipeService _recipeService = widget.service ?? RecipeService();
   late final AuthService _authService = AuthService();
   String _userFirstName = 'User';
 
   // Mock Data
-  final Map<String, dynamic> _suggestedRecipe = {
-    'title': 'Creamy Mushroom Pasta',
-    'image': 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80',
-    'time': '30 mins',
-    'calories': '350 kcal',
-    'weight': '1.5 kg',
-    'description': 'A rich and creamy mushroom pasta dish featuring sautéed mushrooms, garlic, Parmesan, and a velvety cream sauce, perfect for a comforting meal.',
-    'ingredients': [
-      {'icon': Icons.ramen_dining, 'name': 'Pasta', 'amount': '90g (1 slice)'},
-      {'icon': Icons.egg, 'name': 'Onion', 'amount': '100g (1 slice)'},
-      {'icon': Icons.grass, 'name': 'Mushroom', 'amount': '90g (10 slice)'},
-      {'icon': Icons.spa, 'name': 'Garlic', 'amount': '90g (10 slice)'},
-      {'icon': Icons.icecream, 'name': 'Curd', 'amount': '90g (10 slice)'},
-      {'icon': Icons.oil_barrel, 'name': 'Olive oil', 'amount': '2 tbsp'},
-    ],
-  };
 
   final List<String> _categories = ['Breakfast', 'Lunch', 'Dinner', 'Dessert'];
 
@@ -136,7 +124,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
   /// Asks for a recipe and opens it. [idea] is the search text or the dish
   /// on a card; it goes to the server the same way the search box always did.
   Future<void> _generate({String? idea}) async {
-    final leftDetailAtStart = _leftDetail;
+    final request = ++_detailRequest;
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -150,7 +138,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
       if (!mounted) return;
       setState(() {
         _aiRecipe = aiRecipe;
-        if (_leftDetail == leftDetailAtStart) {
+        if (_detailRequest == request) {
           _detailRecipe = aiRecipe;
           _showDetail = true;
         }
@@ -167,6 +155,8 @@ class _RecipeScreenState extends State<RecipeScreen> {
 
   void _openRecipe(Map<String, dynamic> recipe) {
     setState(() {
+      _detailRequest++;
+      _errorMessage = null;
       _detailRecipe = recipe;
       _showDetail = true;
     });
@@ -505,7 +495,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
 
   Widget _buildRecipeDetailView(BuildContext context) {
     final tokens = context.tokens;
-    final recipe = _detailRecipe ?? _aiRecipe ?? _suggestedRecipe;
+    final recipe = _detailRecipe ?? _aiRecipe ?? const <String, dynamic>{};
     final ingredients = (recipe['ingredients'] as List?) ?? const [];
     final description = (recipe['description'] ?? '').toString();
     final weight = (recipe['weight'] ?? '').toString();
@@ -547,30 +537,9 @@ class _RecipeScreenState extends State<RecipeScreen> {
                       icon: Icon(Icons.arrow_back, color: tokens.brand),
                       onPressed: () => setState(() {
                         _showDetail = false;
-                        _leftDetail++;
+                        _detailRequest++;
+                        _errorMessage = null;
                       }),
-                    ),
-                  ),
-                ),
-                if (identical(recipe, _suggestedRecipe))
-                Positioned(
-                  top: 40,
-                  right: Space.lg,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Space.xs),
-                    decoration: BoxDecoration(
-                      color: tokens.surface.withValues(alpha: 0.92),
-                      borderRadius: BorderRadius.circular(Radii.standardCard),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.star_rounded, color: tokens.brand, size: 18),
-                        const SizedBox(width: 6),
-                        Text(
-                          'Popular Recipe',
-                          style: context.typo.bodySmall.copyWith(fontWeight: FontWeight.w700, color: tokens.brand),
-                        ),
-                      ],
                     ),
                   ),
                 ),
@@ -634,8 +603,9 @@ class _RecipeScreenState extends State<RecipeScreen> {
               style: context.typo.body.copyWith(color: tokens.inkMuted),
             ),
           ),
-          // A card from the ideas list has no ingredients yet: offer to fetch
-          // the full recipe for that dish.
+          // A card from the ideas list has no ingredients yet: offer to make
+          // a recipe like it. The service takes ingredients, not a dish name,
+          // so the result can be a different dish; the label says "like this".
           if (ingredients.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.xl, 28, Space.xl, Space.xxl),
@@ -643,7 +613,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   TregoButton(
-                    label: 'Get the full recipe',
+                    label: 'Find a recipe like this',
                     loading: _isLoading,
                     onPressed: _isLoading ? null : () => _generate(idea: recipe['title']?.toString()),
                   ),
