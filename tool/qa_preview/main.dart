@@ -7,7 +7,8 @@
 // with ?mode=signedout to start on Welcome and open the real Sign in and
 // Sign up screens. Those talk to the live Firebase project: never submit
 // Sign up or Forgot password there, and sign in only with a made-up
-// example.com address, which fails and shows the error path.
+// example.com address, which fails and shows the error path. Add
+// ?plan=premium for a Premium account (coach chat answers from a stand-in).
 //
 // Never ship this build: it is for QA only.
 import 'package:firebase_core/firebase_core.dart';
@@ -21,6 +22,7 @@ import 'package:trego/auth/welcome_screen.dart';
 import 'package:trego/billing/billing_api.dart';
 import 'package:trego/billing/billing_models.dart';
 import 'package:trego/billing/billing_provider.dart';
+import 'package:trego/coach/coach_api.dart';
 import 'package:trego/firebase_options.dart';
 import 'package:trego/metrics/metrics_api_client.dart';
 import 'package:trego/metrics/metrics_models.dart';
@@ -59,11 +61,32 @@ Future<void> main() async {
   // ?mode=signedout opens on Welcome, whose buttons lead to the real Sign in
   // and Sign up screens (see the note at the top before submitting any).
   _startSignedOut = Uri.base.queryParameters['mode'] == 'signedout';
+  _qaPremium = Uri.base.queryParameters['plan'] == 'premium';
+  // The coach answers from here, so a click-through never reaches the AI
+  // provider. Type "fail" to see the error path.
+  CoachApi.debugTransportOverride = (method, path, {data}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    final message = data is Map ? '${data['message']}' : '';
+    if (message.toLowerCase().contains('fail')) {
+      return const RawApiResponse(400, {
+        'success': false,
+        'error': {'code': 'AI_COACH_CHAT_001', 'message': 'Failed'},
+      });
+    }
+    return const RawApiResponse(200, {
+      'success': true,
+      'data': 'QA stand-in answer: aim for two rest days a week, and keep '
+          'easy days easy. (This preview does not call the real coach.)',
+    });
+  };
   runApp(const _QaApp());
 }
 
 /// Signed in as a made-up user; Sign out flips to the Welcome screen.
 bool _startSignedOut = false;
+
+/// ?plan=premium: the stand-in account has Premium (a trial).
+bool _qaPremium = false;
 
 class _QaAppState extends ChangeNotifier implements AppStateProvider {
   bool _authed = !_startSignedOut;
@@ -195,7 +218,10 @@ Future<RawApiResponse> _qaBilling(String method, String path,
         },
       ]);
     case 'GET /billing/subscription':
-      return ok({'premium': false, 'clubs': []});
+      // ?plan=premium shows the Premium screens (coach chat, AI tab).
+      return ok(_qaPremium
+          ? {'premium': true, 'premiumSource': 'TRIAL', 'clubs': []}
+          : {'premium': false, 'clubs': []});
     case 'GET /clubs/mine':
       return ok([]);
   }

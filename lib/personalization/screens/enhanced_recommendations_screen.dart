@@ -4,6 +4,8 @@ import '../../shared/ai_coach_service.dart';
 import '../personalization_service.dart';
 import '../../shared/theme/context_tokens.dart';
 import '../../shared/theme/trego_tokens.dart';
+import '../../coach/coach_chat_screen.dart';
+import '../../widgets/core/trego_button.dart';
 
 /// Category accent colors for recommendation items (fitness/nutrition/
 /// recovery/lifestyle/default). No token role exists for these — they're a
@@ -141,15 +143,27 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'AI Recommendations',
-                      style: context.typo.title.copyWith(color: tokens.ink),
+                    Expanded(
+                      child: Text(
+                        'AI Recommendations',
+                        style: context.typo.title.copyWith(color: tokens.ink),
+                      ),
+                    ),
+                    TregoButton(
+                      label: 'Ask coach',
+                      variant: TregoButtonVariant.secondary,
+                      size: TregoButtonSize.lg,
+                      leadingIcon: Icons.forum_outlined,
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                            builder: (_) => const CoachChatScreen()),
+                      ),
                     ),
                     RotationTransition(
                       turns: _refreshController,
                       child: IconButton(
+                        tooltip: 'Refresh recommendations',
                         icon: Icon(Icons.refresh, color: tokens.ink),
                         onPressed: _refreshRecommendations,
                       ),
