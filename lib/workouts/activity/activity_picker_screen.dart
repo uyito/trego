@@ -77,6 +77,10 @@ class _ActivityPickerScreenState extends State<ActivityPickerScreen> {
                       borderRadius: BorderRadius.circular(Radii.button),
                       borderSide: BorderSide(color: tokens.border),
                     ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(Radii.button),
+                      borderSide: BorderSide(color: tokens.brand, width: 2),
+                    ),
                     prefixIcon: Icon(Icons.search, color: tokens.inkMuted),
                     suffixIcon: _query.isEmpty
                         ? null

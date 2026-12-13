@@ -22,16 +22,37 @@ class TregoTabBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final style = context.typo.button;
-    return TabBar(
-      controller: controller,
-      labelColor: tokens.ink,
-      unselectedLabelColor: tokens.ink.withValues(alpha: 0.7),
-      indicatorColor: tokens.brand,
-      labelStyle: style,
-      unselectedLabelStyle: style,
-      labelPadding: const EdgeInsets.symmetric(horizontal: Space.sm),
-      dividerColor: tokens.border,
-      tabs: [for (final l in labels) Tab(text: l)],
-    );
+    const padding = EdgeInsets.symmetric(horizontal: Space.sm);
+    return LayoutBuilder(builder: (context, constraints) {
+      // Fixed tabs split the width evenly. When a label would not fit its
+      // share (narrow phone, or large text), let the bar scroll instead so
+      // no label is cut off.
+      final scaler = MediaQuery.textScalerOf(context);
+      final share = constraints.maxWidth / labels.length;
+      final fits = labels.every((l) {
+        final painter = TextPainter(
+          text: TextSpan(text: l, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: scaler,
+          maxLines: 1,
+        )..layout();
+        final w = painter.width + padding.horizontal;
+        painter.dispose();
+        return w <= share;
+      });
+      return TabBar(
+        controller: controller,
+        isScrollable: !fits,
+        tabAlignment: fits ? TabAlignment.fill : TabAlignment.start,
+        labelColor: tokens.ink,
+        unselectedLabelColor: tokens.ink.withValues(alpha: 0.7),
+        indicatorColor: tokens.brand,
+        labelStyle: style,
+        unselectedLabelStyle: style,
+        labelPadding: padding,
+        dividerColor: tokens.border,
+        tabs: [for (final l in labels) Tab(text: l)],
+      );
+    });
   }
 }

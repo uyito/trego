@@ -32,24 +32,36 @@ void main() {
     });
   }
 
-  testWidgets('three labels fit whole on a 360dp phone', (tester) async {
-    tester.view.physicalSize = const Size(360 * 3, 800 * 3);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(testApp(const DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        appBar: TregoTabBar(labels: ['AI Coach', 'Achievements', 'Insights']),
-        body: SizedBox(),
-      ),
-    )));
-    for (final label in ['AI Coach', 'Achievements', 'Insights']) {
-      final text = tester.renderObject<RenderParagraph>(find.text(label));
-      expect(text.didExceedMaxLines, isFalse, reason: label);
-      final tab = tester.getSize(
-          find.ancestor(of: find.text(label), matching: find.byType(Tab)));
-      expect(text.size.width, lessThanOrEqualTo(tab.width), reason: label);
-    }
-    expect(tester.takeException(), isNull);
-  });
+  for (final scale in [1.0, 1.3, 2.0]) {
+    testWidgets('labels stay whole on a 360dp phone at ${scale}x text',
+        (tester) async {
+      tester.view.physicalSize = const Size(360 * 3, 800 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      const labels = ['AI Coach', 'Achievements', 'Insights'];
+      await tester.pumpWidget(testApp(MediaQuery(
+        data: MediaQueryData(
+            size: const Size(360, 800),
+            textScaler: TextScaler.linear(scale)),
+        child: const DefaultTabController(
+          length: 3,
+          child: Scaffold(
+            appBar: TregoTabBar(labels: labels),
+            body: SizedBox(),
+          ),
+        ),
+      )));
+      for (final label in labels) {
+        final text = tester.renderObject<RenderParagraph>(find.text(label));
+        expect(text.didExceedMaxLines, isFalse, reason: label);
+        final full = text.getMaxIntrinsicWidth(double.infinity);
+        expect(text.size.width, greaterThanOrEqualTo(full - 0.5),
+            reason: '$label is cut off');
+        final tab = tester.getSize(
+            find.ancestor(of: find.text(label), matching: find.byType(Tab)));
+        expect(text.size.width, lessThanOrEqualTo(tab.width), reason: label);
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

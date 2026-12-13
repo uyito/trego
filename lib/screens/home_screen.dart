@@ -80,6 +80,7 @@ class HomeScreen extends StatelessWidget {
                 ctaLabel: today == null ? 'Browse plans' : 'Start Workout',
                 isEmpty: today == null,
                 onStart: () {
+                  if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
                   if (today == null) {
                     Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => const WorkoutHub(initialIndex: 1)),

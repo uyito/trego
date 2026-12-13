@@ -17,15 +17,21 @@ class SectionHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final title = Text(
-      label.toUpperCase(),
-      style: context.typo.label.copyWith(color: tokens.inkMuted),
+    final title = Semantics(
+      header: true,
+      child: Text(
+        label.toUpperCase(),
+        style: context.typo.label.copyWith(color: tokens.inkMuted),
+      ),
     );
     if (trailingLabel == null) {
+      // Same 48dp row as a head with a link, so sections space evenly.
       return Padding(
-        padding:
-            const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.sm),
-        child: Row(children: [Expanded(child: title)]),
+        padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, 0),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(children: [Expanded(child: title)]),
+        ),
       );
     }
     // With a link, the row is 48dp tall so the link meets the Material
@@ -39,6 +45,7 @@ class SectionHead extends StatelessWidget {
           Expanded(child: title),
           Semantics(
             button: true,
+            enabled: onTrailingTap != null,
             child: InkWell(
               onTap: onTrailingTap,
               borderRadius: BorderRadius.circular(Radii.button),

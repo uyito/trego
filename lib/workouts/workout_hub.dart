@@ -24,6 +24,7 @@ class _WorkoutHubState extends State<WorkoutHub> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    assert(widget.initialIndex >= 0 && widget.initialIndex < 2);
     _tabController = TabController(
         length: 2, vsync: this, initialIndex: widget.initialIndex);
   }
