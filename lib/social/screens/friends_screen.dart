@@ -3,6 +3,7 @@ import '../../shared/theme/context_tokens.dart';
 import '../../shared/theme/trego_tokens.dart';
 import '../../widgets/core/trego_app_bar.dart';
 import '../social_service.dart';
+import '../widgets/sub_tab_header.dart';
 
 class FriendsScreen extends StatefulWidget {
   /// Injectable for tests; defaults to a real [SocialService].
@@ -11,7 +12,11 @@ class FriendsScreen extends StatefulWidget {
   /// Which tab to open on: 0 = Friends, 1 = Requests.
   final int initialTab;
 
-  const FriendsScreen({super.key, this.service, this.initialTab = 0});
+  /// True inside the Social tabs: no second "Friends" title.
+  final bool embedded;
+
+  const FriendsScreen(
+      {super.key, this.service, this.initialTab = 0, this.embedded = false});
 
   @override
   State<FriendsScreen> createState() => _FriendsScreenState();
@@ -69,11 +74,23 @@ class _FriendsScreenState extends State<FriendsScreen> with SingleTickerProvider
     final tokens = context.tokens;
     return Scaffold(
       backgroundColor: tokens.canvas,
-      appBar: TregoAppBar(
+      appBar: widget.embedded
+          ? SubTabHeader(
+              controller: _tabController,
+              labels: [
+                'Friends (${_friends.length})',
+                'Requests (${_friendRequests.length})',
+              ],
+              actionIcon: Icons.person_add,
+              actionLabel: 'Add friend',
+              onAction: _showAddFriendDialog,
+            )
+          : TregoAppBar(
         title: 'Friends',
         trailing: [
           IconButton(
             icon: Icon(Icons.person_add, color: tokens.ink),
+            tooltip: 'Add friend',
             onPressed: _showAddFriendDialog,
           ),
         ],

@@ -151,37 +151,12 @@ class _RecipeScreenState extends State<RecipeScreen> {
             padding: const EdgeInsets.fromLTRB(0, Space.lg, 0, 0),
             child: Row(
               children: [
+                // The robot and person circles that sat here looked like
+                // buttons but did nothing, so they are gone.
                 Expanded(
                   child: Text(
-                    "Hi ! $_userFirstName",
+                    _userFirstName == 'User' ? 'Hi' : 'Hi, $_userFirstName',
                     style: context.typo.title,
-                  ),
-                ),
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: tokens.brand,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Icon(
-                    Icons.smart_toy_rounded,
-                    color: tokens.onBrand,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: Space.md),
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: tokens.brand,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Icon(
-                    Icons.person_rounded,
-                    color: tokens.onBrand,
-                    size: 24,
                   ),
                 ),
               ],
@@ -219,10 +194,6 @@ class _RecipeScreenState extends State<RecipeScreen> {
                         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.tune, color: tokens.inkMuted),
-                    onPressed: () {},
                   ),
                   Container(
                     margin: const EdgeInsets.only(right: Space.sm),
@@ -309,7 +280,9 @@ class _RecipeScreenState extends State<RecipeScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(0, Space.lg, 0, 0),
             child: SizedBox(
-              height: 280,
+              // Tall enough for the image, title, chips and button, so the
+              // button isn't cut off at the card's bottom edge.
+              height: 340,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: _aiRecipes.length,
@@ -417,21 +390,6 @@ class _RecipeScreenState extends State<RecipeScreen> {
                                 padding: const EdgeInsets.symmetric(vertical: Space.md),
                               ),
                               child: Text('Cook Now', style: context.typo.button),
-                            ),
-                          ),
-                          const SizedBox(width: Space.sm),
-                          Expanded(
-                            child: OutlinedButton(
-                              onPressed: () {},
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: tokens.brand,
-                                side: BorderSide(color: tokens.brand),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(Radii.button),
-                                ),
-                                padding: const EdgeInsets.symmetric(vertical: Space.md),
-                              ),
-                              child: Text('Order Online', style: context.typo.button.copyWith(color: tokens.brand)),
                             ),
                           ),
                         ],

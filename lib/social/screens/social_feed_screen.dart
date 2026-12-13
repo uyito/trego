@@ -14,7 +14,11 @@ class SocialFeedScreen extends StatefulWidget {
   /// Injectable for tests; defaults to a real [SocialService].
   final SocialService? service;
 
-  const SocialFeedScreen({super.key, this.service});
+  /// True inside the Social tabs, which already have the header and a
+  /// Friends tab, so this screen shows no header of its own.
+  final bool embedded;
+
+  const SocialFeedScreen({super.key, this.service, this.embedded = false});
 
   @override
   SocialFeedScreenState createState() => SocialFeedScreenState();
@@ -96,7 +100,7 @@ class SocialFeedScreenState extends State<SocialFeedScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.tokens.canvas,
-      appBar: TregoAppBar(
+      appBar: widget.embedded ? null : TregoAppBar(
         title: 'Feed',
         trailing: [
           IconButton(
