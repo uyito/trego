@@ -32,14 +32,14 @@ class Achievement {
       description: map['description'] ?? '',
       icon: map['icon'] ?? '',
       category: map['category'] ?? '',
-      requirement: map['requirement'] ?? 0,
+      requirement: map['requirement'] is num ? (map['requirement'] as num).toInt() : 0,
       unit: map['unit'] ?? '',
-      earnedAt: map['earnedAt'] != null 
-          ? DateTime.parse(map['earnedAt']) 
-          : null,
-      isEarned: map['isEarned'] ?? false,
-      progress: map['progress'],
-      currentValue: map['currentValue'],
+      earnedAt: map['earnedAt'] is String
+          ? DateTime.tryParse(map['earnedAt'] as String)
+          : (map['earnedAt'] is DateTime ? map['earnedAt'] as DateTime : null),
+      isEarned: map['isEarned'] == true,
+      progress: map['progress'] is String ? map['progress'] as String : null,
+      currentValue: map['currentValue'] is num ? (map['currentValue'] as num).toInt() : null,
     );
   }
 

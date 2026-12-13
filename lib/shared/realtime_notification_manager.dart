@@ -5,6 +5,7 @@ import 'dart:async';
 import 'notification_service.dart';
 import 'alert_service.dart';
 import 'sync_service.dart';
+import '../achievements/achievement_service.dart';
 
 class RealtimeNotificationManager {
   static RealtimeNotificationManager? _instance;
@@ -18,7 +19,6 @@ class RealtimeNotificationManager {
   final Map<String, StreamSubscription> _listeners = {};
   bool _isInitialized = false;
   
-  Timer? _achievementCheckTimer;
   Timer? _reminderTimer;
   
   RealtimeNotificationManager._();
@@ -30,6 +30,9 @@ class RealtimeNotificationManager {
 
   Future<void> initialize(String userId) async {
     if (_isInitialized && _userId == userId) return;
+    // A different account signed in: drop the previous user's listeners and
+    // timers before listening for this one.
+    if (_isInitialized || _listeners.isNotEmpty) dispose();
 
     _userId = userId;
     _notificationService = NotificationService.instance;
@@ -44,6 +47,10 @@ class RealtimeNotificationManager {
     _startPeriodicChecks();
     
     _isInitialized = true;
+
+    // Award anything already earned (runs, workouts, logs saved before this
+    // version, or on another device).
+    AchievementService.checkSoon(userId);
 
     if (kDebugMode) {
       debugPrint('🔔 RealtimeNotificationManager initialized for user: $userId');
@@ -60,7 +67,7 @@ class RealtimeNotificationManager {
         .collection('achievements')
         .where('isNew', isEqualTo: true)
         .snapshots()
-        .listen(_handleNewAchievements);
+        .listen(_handleNewAchievements, onError: (Object e) => _onListenerError('_handleNewAchievements', e));
 
     // Listen to social interactions
     _listeners['social'] = _firestore
@@ -71,7 +78,7 @@ class RealtimeNotificationManager {
         .orderBy('createdAt', descending: true)
         .limit(10)
         .snapshots()
-        .listen(_handleSocialNotifications);
+        .listen(_handleSocialNotifications, onError: (Object e) => _onListenerError('_handleSocialNotifications', e));
 
     // Listen to workout reminders
     _listeners['workouts'] = _firestore
@@ -80,7 +87,7 @@ class RealtimeNotificationManager {
         .collection('workouts')
         .where('reminderEnabled', isEqualTo: true)
         .snapshots()
-        .listen(_handleWorkoutReminders);
+        .listen(_handleWorkoutReminders, onError: (Object e) => _onListenerError('_handleWorkoutReminders', e));
 
     // Listen to AI recommendations
     _listeners['ai_recommendations'] = _firestore
@@ -91,7 +98,7 @@ class RealtimeNotificationManager {
         .orderBy('createdAt', descending: true)
         .limit(5)
         .snapshots()
-        .listen(_handleAIRecommendations);
+        .listen(_handleAIRecommendations, onError: (Object e) => _onListenerError('_handleAIRecommendations', e));
 
     // Listen to challenge invitations
     _listeners['challenges'] = _firestore
@@ -99,10 +106,18 @@ class RealtimeNotificationManager {
         .where('participants', arrayContains: _userId)
         .where('status', isEqualTo: 'active')
         .snapshots()
-        .listen(_handleChallengeUpdates);
+        .listen(_handleChallengeUpdates, onError: (Object e) => _onListenerError('_handleChallengeUpdates', e));
 
     if (kDebugMode) {
       debugPrint('📡 Real-time listeners established');
+    }
+  }
+
+  /// A listener can fail (permission denied, a missing index); log it instead
+  /// of letting the error go unhandled.
+  void _onListenerError(String listener, Object error) {
+    if (kDebugMode) {
+      debugPrint('Realtime listener $listener failed: $error');
     }
   }
 
@@ -298,93 +313,10 @@ class RealtimeNotificationManager {
   }
 
   void _startPeriodicChecks() {
-    // Check for achievements every 5 minutes
-    _achievementCheckTimer = Timer.periodic(const Duration(minutes: 5), (_) {
-      _checkForNewAchievements();
-    });
-
     // Check for reminders every minute
     _reminderTimer = Timer.periodic(const Duration(minutes: 1), (_) {
       _checkUpcomingReminders();
     });
-  }
-
-  Future<void> _checkForNewAchievements() async {
-    if (_userId == null) return;
-
-    try {
-      // Check user's recent activity for potential achievements
-      final recentWorkouts = await _firestore
-          .collection('users')
-          .doc(_userId)
-          .collection('workouts')
-          .where('completedAt', isGreaterThan: 
-              Timestamp.fromDate(DateTime.now().subtract(const Duration(hours: 1))))
-          .get();
-
-      if (recentWorkouts.docs.isNotEmpty) {
-        await _evaluateWorkoutAchievements(recentWorkouts.docs);
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('Error checking achievements: $e');
-      }
-    }
-  }
-
-  Future<void> _evaluateWorkoutAchievements(List<QueryDocumentSnapshot> workouts) async {
-    // This would typically contain complex achievement logic
-    // For now, we'll simulate some basic achievements
-    
-    final totalWorkouts = workouts.length;
-    
-    if (totalWorkouts >= 3) {
-      // Trigger "Workout Warrior" achievement
-      await _createAchievement(
-        'Workout Warrior',
-        'Completed 3 workouts in one hour!',
-        '💪',
-        'workout_warrior_hour',
-      );
-    }
-  }
-
-  Future<void> _createAchievement(String title, String description, String badge, String achievementKey) async {
-    if (_userId == null) return;
-
-    try {
-      // Check if achievement already exists
-      final existing = await _firestore
-          .collection('users')
-          .doc(_userId)
-          .collection('achievements')
-          .doc(achievementKey)
-          .get();
-
-      if (!existing.exists) {
-        await _firestore
-            .collection('users')
-            .doc(_userId)
-            .collection('achievements')
-            .doc(achievementKey)
-            .set({
-          'title': title,
-          'description': description,
-          'badgeIcon': badge,
-          'unlockedAt': FieldValue.serverTimestamp(),
-          'isNew': true,
-          'key': achievementKey,
-        });
-
-        if (kDebugMode) {
-          debugPrint('🏆 Created new achievement: $title');
-        }
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('Error creating achievement: $e');
-      }
-    }
   }
 
   Future<void> _checkUpcomingReminders() async {
@@ -459,12 +391,18 @@ class RealtimeNotificationManager {
   }
 
   // Manual trigger methods for testing
+  /// Sample achievement alert for the notification settings test buttons.
+  /// Shows the alert only; nothing is written to the user's achievements.
   Future<void> triggerTestAchievement() async {
-    await _createAchievement(
-      'Test Achievement',
-      'This is a test achievement triggered manually',
-      '🎯',
-      'test_achievement_${DateTime.now().millisecondsSinceEpoch}',
+    await _notificationService.showAchievementUnlocked(
+      title: 'Sample achievement',
+      description: 'This is how an unlocked achievement looks.',
+      badgeIcon: '🎯',
+      achievementId: 'sample',
+    );
+    _alertService.showAchievement(
+      title: '🏆 Sample achievement',
+      message: 'This is how an unlocked achievement looks.',
     );
   }
 
@@ -505,7 +443,6 @@ class RealtimeNotificationManager {
     }
     _listeners.clear();
     
-    _achievementCheckTimer?.cancel();
     _reminderTimer?.cancel();
     
     _isInitialized = false;

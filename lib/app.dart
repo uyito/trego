@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'auth/auth_service.dart';
 import 'auth/login_screen.dart';
 import 'auth/register_screen.dart';
 import 'auth/welcome_screen.dart';
@@ -170,8 +171,21 @@ class _MainShellState extends State<_MainShell> {
   @override
   void initState() {
     super.initState();
-    const mockUserId = 'current_user_id';
-    RealtimeNotificationManager.instance.initialize(mockUserId);
+    // Listen for the signed-in user's achievements, social notifications and
+    // challenges. The shell only exists while someone is signed in.
+    final uid = AuthService().currentUser?.uid;
+    if (uid != null) {
+      RealtimeNotificationManager.instance.initialize(uid).catchError((Object e) {
+        debugPrint('Realtime notifications failed to start: $e');
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    // Signed out: stop listening to that user's data.
+    RealtimeNotificationManager.instance.dispose();
+    super.dispose();
   }
 
   @override
