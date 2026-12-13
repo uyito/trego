@@ -89,9 +89,13 @@
 	<string>This app needs access to health data to track your fitness activities and sync with Apple Health.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>This app needs permission to update health data with your workout information.</string>
-	<key>NSCameraUsageDescription</key>
-	<string>This app needs camera access to scan ingredients for recipes.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>This app needs photo library access to select images for recipes.</string>
+	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS</key>
+	<false/>
+	<key>GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED</key>
+	<false/>
+	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_STORAGE</key>
+	<false/>
+	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_USER_DATA</key>
+	<false/>
 </dict>
 </plist>

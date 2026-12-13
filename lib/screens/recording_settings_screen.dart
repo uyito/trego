@@ -16,55 +16,24 @@ class RecordingSettingsScreen extends StatelessWidget {
       appBar: const TregoAppBar(title: 'Recording'),
       body: ListView(
         children: [
-          _Row(
-            title: 'Auto-pause',
-            subtitle: 'Pauses when you stop moving; resumes when you start again',
-            selected: prefs.autoPauseEnabled,
-            onTap: () => prefs.setAutoPauseEnabled(!prefs.autoPauseEnabled),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _Row({
-    required this.title,
-    required this.subtitle,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.lg),
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: tokens.border)),
-        ),
-        child: Row(children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: context.typo.titleSmall),
-                const SizedBox(height: 2),
-                Text(subtitle,
-                    style: context.typo.bodySmall.copyWith(color: tokens.inkMuted)),
-              ],
+          // An on/off setting is a switch, so its off state is visible too.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: context.tokens.border)),
+            ),
+            child: SwitchListTile.adaptive(
+              value: prefs.autoPauseEnabled,
+              onChanged: prefs.setAutoPauseEnabled,
+              activeTrackColor: context.tokens.brand,
+              contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.xs),
+              title: Text('Auto-pause', style: context.typo.titleSmall),
+              subtitle: Text(
+                'Pauses when you stop moving; resumes when you start again',
+                style: context.typo.bodySmall.copyWith(color: context.tokens.inkMuted),
+              ),
             ),
           ),
-          if (selected) Icon(Icons.check_circle, color: tokens.brand),
-        ]),
+        ],
       ),
     );
   }

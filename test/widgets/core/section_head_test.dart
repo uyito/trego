@@ -22,26 +22,42 @@ void main() {
 
   testWidgets('no trailing when trailingLabel is null', (tester) async {
     await tester.pumpWidget(_wrap(const SectionHead(label: 'Plain')));
-    expect(find.text('See all →'), findsNothing);
+    expect(find.text('See all'), findsNothing);
   });
 
   testWidgets('trailing label rendered and tappable', (tester) async {
     var taps = 0;
     await tester.pumpWidget(_wrap(SectionHead(
       label: 'Friends',
-      trailingLabel: 'See all →',
+      trailingLabel: 'See all',
       onTrailingTap: () => taps++,
     )));
-    expect(find.text('See all →'), findsOneWidget);
-    await tester.tap(find.text('See all →'));
+    expect(find.text('See all'), findsOneWidget);
+    await tester.tap(find.text('See all'));
     expect(taps, 1);
+  });
+
+  testWidgets('heading and link are separate, named semantics nodes',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_wrap(SectionHead(
+      label: 'Friends',
+      trailingLabel: 'See all',
+      onTrailingTap: () {},
+    )));
+    expect(
+      tester.getSemantics(find.text('FRIENDS')),
+      matchesSemantics(label: 'FRIENDS', isHeader: true),
+    );
+    expect(find.bySemanticsLabel('See all, Friends'), findsOneWidget);
+    handle.dispose();
   });
 
   testWidgets('golden: section head dark', (tester) async {
     await tester.pumpWidget(_wrap(
       const Column(children: [
         SectionHead(label: 'This Week'),
-        SectionHead(label: 'Friends', trailingLabel: 'See all →'),
+        SectionHead(label: 'Friends', trailingLabel: 'See all'),
       ]),
       mode: ThemeMode.dark,
     ));
@@ -52,7 +68,7 @@ void main() {
     await tester.pumpWidget(_wrap(
       const Column(children: [
         SectionHead(label: 'This Week'),
-        SectionHead(label: 'Friends', trailingLabel: 'See all →'),
+        SectionHead(label: 'Friends', trailingLabel: 'See all'),
       ]),
       mode: ThemeMode.light,
     ));

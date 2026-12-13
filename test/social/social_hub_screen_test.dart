@@ -25,4 +25,15 @@ void main() {
     expect(find.text('Challenges'), findsWidgets);
     expect(find.byType(FriendsScreen), findsOneWidget); // initialTab=1 => Friends
   });
+
+  testWidgets('embedded tabs show one header: no second title, labelled action',
+      (tester) async {
+    await tester.pumpWidget(
+        testApp(SocialHubScreen(service: _StubSocial(), initialTab: 1)));
+    await tester.pumpAndSettle();
+    expect(find.text('Social'), findsOneWidget);
+    // "Friends" appears as the hub tab and the sub-tab count, never as a title.
+    expect(find.text('Friends'), findsOneWidget);
+    expect(find.byTooltip('Add friend'), findsOneWidget);
+  });
 }

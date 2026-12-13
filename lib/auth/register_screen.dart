@@ -225,13 +225,23 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
+  /// Pops this screen only while it is still the top route. TregoApp also
+  /// pops back to home when auth flips; if that ran first, this screen is
+  /// already leaving and a second pop would remove home itself.
+  void _popIfOnTop() {
+    if (!mounted) return;
+    if (ModalRoute.of(context)?.isCurrent ?? false) {
+      Navigator.maybePop(context);
+    }
+  }
+
   Widget _buildSocialSignIn(BuildContext context) {
     return SocialSignInButtons(
       onSuccess: () {
         // AppStateProvider flips to isAuthenticated=true after
         // AuthService.signUp completes; TregoApp's Consumer2
         // then swaps in AppShell. Just pop the auth route.
-        Navigator.pop(context);
+        _popIfOnTop();
       },
       isLoading: _isLoading,
     );
@@ -252,9 +262,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
 
       // Auth state change will automatically trigger navigation via AppStateProvider
-      if (mounted) {
-        Navigator.pop(context);
-      }
+      _popIfOnTop();
     } catch (e) {
       if (mounted) {
         String errorMessage = 'Registration failed';

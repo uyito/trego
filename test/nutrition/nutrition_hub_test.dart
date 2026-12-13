@@ -22,7 +22,7 @@ void main() {
       await tester.pump();
       expect(find.text('Recipes'), findsWidgets);
       expect(find.text('Pantry'), findsWidgets);
-      expect(find.text('TDEE'), findsWidgets);
+      expect(find.text('Calories'), findsWidgets);
     } finally {
       FlutterError.onError = previousOnError;
     }

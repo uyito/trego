@@ -15,6 +15,7 @@ import 'package:trego/providers/plan_provider.dart';
 import 'package:trego/tracker/pending_saves_flusher.dart';
 import 'package:trego/tracker/record_preferences.dart';
 import 'package:trego/tracker/run_model.dart';
+import 'package:trego/workouts/workout_plan_screen.dart';
 
 import '../helpers/stub_social_service.dart';
 import '../helpers/test_app.dart';
@@ -144,7 +145,8 @@ void main() {
     });
   });
 
-  testWidgets('bottom nav shows Home, Nutrition, Feed, You (no Plan)', (tester) async {
+  testWidgets('bottom nav shows Home, Nutrition, Feed, You (no Plan)',
+      (tester) async {
     await _runIgnoringFirebaseErrors(() async {
       await tester.pumpWidget(_wrap(const AppShell()));
       await tester.pump();
@@ -174,14 +176,15 @@ void main() {
     });
   });
 
-  testWidgets('tapping Nutrition tab shows the Nutrition hub tabs', (tester) async {
+  testWidgets('tapping Nutrition tab shows the Nutrition hub tabs',
+      (tester) async {
     await _runIgnoringFirebaseErrors(() async {
       await tester.pumpWidget(_wrap(const AppShell()));
       await tester.tap(find.text('Nutrition'));
       await tester.pumpAndSettle();
       expect(find.text('Recipes'), findsWidgets);
       expect(find.text('Pantry'), findsWidgets);
-      expect(find.text('TDEE'), findsWidgets);
+      expect(find.text('Calories'), findsWidgets);
     });
   });
 
@@ -194,12 +197,64 @@ void main() {
     });
   });
 
-  testWidgets('tapping center Record button opens modal', (tester) async {
+  testWidgets('center Record button opens the quick-start choice',
+      (tester) async {
     await _runIgnoringFirebaseErrors(() async {
       await tester.pumpWidget(_wrap(const AppShell()));
       await tester.tap(find.byKey(const Key('shell-record-button')));
       await tester.pumpAndSettle();
+      expect(find.text('Start a workout'), findsOneWidget);
+      expect(find.byKey(const Key('quick-start-run')), findsOneWidget);
+      expect(find.byKey(const Key('quick-start-log')), findsOneWidget);
+      expect(find.byKey(const Key('quick-start-plans')), findsOneWidget);
+    });
+  });
+
+  testWidgets('Record a run opens the GPS record flow', (tester) async {
+    await _runIgnoringFirebaseErrors(() async {
+      await tester.pumpWidget(_wrap(const AppShell()));
+      await tester.tap(find.byKey(const Key('shell-record-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('quick-start-run')));
+      await tester.pumpAndSettle();
       expect(find.text('Ready'), findsOneWidget);
+    });
+  });
+
+  testWidgets('Log a workout opens the activity list', (tester) async {
+    await _runIgnoringFirebaseErrors(() async {
+      await tester.pumpWidget(_wrap(const AppShell()));
+      await tester.tap(find.byKey(const Key('shell-record-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('quick-start-log')));
+      await tester.pumpAndSettle();
+      expect(find.text('Log Activity'), findsOneWidget);
+      expect(find.byKey(const Key('activity-running')), findsOneWidget);
+    });
+  });
+
+  testWidgets('Follow a plan opens the Workout Plans tab', (tester) async {
+    await _runIgnoringFirebaseErrors(() async {
+      await tester.pumpWidget(_wrap(const AppShell()));
+      await tester.tap(find.byKey(const Key('shell-record-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('quick-start-plans')));
+      // The plans list shows a spinner while it loads, so settle by time.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(WorkoutPlanScreen), findsOneWidget);
+    });
+  });
+
+  testWidgets('Cancel closes the quick-start sheet', (tester) async {
+    await _runIgnoringFirebaseErrors(() async {
+      await tester.pumpWidget(_wrap(const AppShell()));
+      await tester.tap(find.byKey(const Key('shell-record-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('quick-start-cancel')));
+      await tester.pumpAndSettle();
+      expect(find.text('Start a workout'), findsNothing);
+      expect(find.text('Ready'), findsNothing);
     });
   });
 }

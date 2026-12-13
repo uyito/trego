@@ -17,12 +17,12 @@ void main() {
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('shows auto-pause row with checkmark when enabled', (tester) async {
+  testWidgets('shows auto-pause as a switch that is on by default', (tester) async {
     final prefs = RecordPreferences();
     await prefs.load();
     await tester.pumpWidget(_wrap(const RecordingSettingsScreen(), prefs));
     expect(find.text('Auto-pause'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
   });
 
   testWidgets('toggle flips preference', (tester) async {
@@ -34,6 +34,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(prefs.autoPauseEnabled, isFalse);
-    expect(find.byIcon(Icons.check_circle), findsNothing);
+    // The off state still shows: the switch stays on screen, turned off.
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
   });
 }

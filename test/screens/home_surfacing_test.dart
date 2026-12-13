@@ -134,7 +134,7 @@ void main() {
       final thisWeekSection =
           find.ancestor(of: find.text('THIS WEEK'), matching: find.byType(SectionHead));
       final trailing =
-          find.descendant(of: thisWeekSection, matching: find.text('See all →'));
+          find.descendant(of: thisWeekSection, matching: find.text('See all'));
       await tester.tap(trailing);
       await tester.pump();
       // The pushed route (and its Firebase-touching embedded tabs) finishes
@@ -163,7 +163,7 @@ void main() {
       final achievementsSection = find.ancestor(
           of: find.text('ACHIEVEMENTS'), matching: find.byType(SectionHead));
       final trailing = find.descendant(
-          of: achievementsSection, matching: find.text('See all →'));
+          of: achievementsSection, matching: find.text('See all'));
       await tester.tap(trailing);
       await tester.pump();
       await tester.pump();

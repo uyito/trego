@@ -77,9 +77,6 @@ dependencies:
   # Health and fitness
   health: ^8.1.0
   
-  # Camera and image picker for recipe scanning
-  camera: ^0.10.5+9
-  image_picker: ^1.0.7
   permission_handler: ^11.3.0
   
   # Network connectivity monitoring

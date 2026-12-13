@@ -4,12 +4,16 @@ import 'package:trego/achievements/achievement_service.dart';
 import 'package:trego/auth/auth_service.dart';
 import '../shared/theme/context_tokens.dart';
 import '../shared/theme/trego_tokens.dart';
+import '../widgets/core/trego_app_bar.dart';
 
 class AchievementsScreen extends StatefulWidget {
   /// Injectable for tests; defaults to a real [AchievementService].
   final AchievementService? service;
 
-  const AchievementsScreen({super.key, this.service});
+  /// True inside a tab of another screen that already shows the header.
+  final bool embedded;
+
+  const AchievementsScreen({super.key, this.service, this.embedded = false});
 
   @override
   State<AchievementsScreen> createState() => _AchievementsScreenState();
@@ -123,13 +127,11 @@ class _AchievementsScreenState extends State<AchievementsScreen>
     final tokens = context.tokens;
     return Scaffold(
       backgroundColor: tokens.canvas,
-      appBar: AppBar(
-        title: const Text('Achievements'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_rounded),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
+      // Inside the For You tabs the hub already has the header and Back;
+      // a second bar showed two titles and two Back buttons.
+      appBar: widget.embedded
+          ? null
+          : const TregoAppBar(title: 'Achievements'),
       body: _isLoading
           ? Center(
               child: CircularProgressIndicator(

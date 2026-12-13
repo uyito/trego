@@ -46,7 +46,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('For You'), findsOneWidget);
-      expect(find.text('Recommendations'), findsOneWidget);
+      expect(find.text('AI Coach'), findsOneWidget);
       expect(find.text('Achievements'), findsOneWidget);
       expect(find.text('Insights'), findsOneWidget);
       expect(find.byType(TabBar), findsOneWidget);

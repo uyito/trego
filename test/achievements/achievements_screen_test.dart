@@ -58,4 +58,18 @@ void main() {
       );
     }
   });
+
+  testWidgets('embedded in a tab, it shows no header of its own', (tester) async {
+    final previousOnError = FlutterError.onError;
+    FlutterError.onError = (_) {};
+    try {
+      await tester.pumpWidget(testApp(AchievementsScreen(
+          service: _FakeAchievementService(), embedded: true)));
+      await tester.pump();
+      expect(find.text('Achievements'), findsNothing);
+      expect(find.byType(AppBar), findsNothing);
+    } finally {
+      FlutterError.onError = previousOnError;
+    }
+  });
 }

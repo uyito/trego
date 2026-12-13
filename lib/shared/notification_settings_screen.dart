@@ -1,4 +1,9 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'theme/context_tokens.dart';
+import 'theme/trego_tokens.dart';
+import '../widgets/core/trego_app_bar.dart';
+import '../widgets/core/trego_scaffold.dart';
 import 'notification_service.dart';
 import 'realtime_notification_manager.dart';
 
@@ -35,7 +40,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error loading settings: $e')),
+          const SnackBar(content: Text("Couldn't load your notification settings.")),
         );
       }
     }
@@ -55,14 +60,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         aiRecommendations: key == 'aiRecommendations' ? value : null,
       );
 
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('${_getSettingTitle(key)} ${value ? 'enabled' : 'disabled'}'),
-            backgroundColor: Colors.green,
-          ),
-        );
-      }
+      // The switch itself shows the change, so there is no message on success.
     } catch (e) {
       // Revert the change
       setState(() {
@@ -71,9 +69,8 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
       
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error updating setting: $e'),
-            backgroundColor: Colors.red,
+          const SnackBar(
+            content: Text("Couldn't save that change. Please try again."),
           ),
         );
       }
@@ -131,37 +128,10 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     }
   }
 
-  Color _getSettingColor(String key) {
-    switch (key) {
-      case 'workoutReminders':
-        return Colors.purple;
-      case 'socialNotifications':
-        return Colors.blue;
-      case 'achievementAlerts':
-        return Colors.amber;
-      case 'dailyReminders':
-        return Colors.orange;
-      case 'aiRecommendations':
-        return Colors.green;
-      default:
-        return Colors.grey;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Notification Settings'),
-        backgroundColor: Theme.of(context).primaryColor,
-        foregroundColor: Colors.white,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.help_outline),
-            onPressed: _showHelpDialog,
-          ),
-        ],
-      ),
+    return TregoScaffold(
+      appBar: const TregoAppBar(title: 'Notifications'),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _buildSettingsContent(),
@@ -169,129 +139,42 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
   }
 
   Widget _buildSettingsContent() {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(),
-          const SizedBox(height: 24),
-          _buildNotificationSettings(),
-          const SizedBox(height: 32),
-          _buildTestSection(),
-          const SizedBox(height: 32),
-          _buildAdvancedSection(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).primaryColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.notifications_active,
-                    color: Theme.of(context).primaryColor,
-                    size: 28,
-                  ),
-                ),
-                const SizedBox(width: 16),
-                const Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Stay Connected',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'Customize your notification preferences to stay motivated and connected.',
-                        style: TextStyle(
-                          color: Colors.grey,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNotificationSettings() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return ListView(
       children: [
-        const Text(
-          'Notification Types',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
+        ..._settings.keys.map(_buildSettingTile),
+        // Sample notifications and the pending-notification tools are for
+        // building the app, not for people using it.
+        if (kDebugMode) ...[
+          Padding(
+            padding: const EdgeInsets.all(Space.lg),
+            child: _buildTestSection(),
           ),
-        ),
-        const SizedBox(height: 16),
-        ..._settings.keys.map((key) => _buildSettingTile(key)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
+            child: _buildAdvancedSection(),
+          ),
+        ],
       ],
     );
   }
 
   Widget _buildSettingTile(String key) {
-    final isEnabled = _settings[key] ?? false;
-    final color = _getSettingColor(key);
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: SwitchListTile(
-        value: isEnabled,
+    final tokens = context.tokens;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: tokens.border)),
+      ),
+      child: SwitchListTile.adaptive(
+        value: _settings[key] ?? false,
         onChanged: (value) => _updateSetting(key, value),
-        title: Text(
-          _getSettingTitle(key),
-          style: const TextStyle(
-            fontWeight: FontWeight.w600,
-            fontSize: 16,
-          ),
-        ),
+        activeTrackColor: tokens.brand,
+        contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.xs),
+        secondary: Icon(_getSettingIcon(key), color: tokens.ink),
+        title: Text(_getSettingTitle(key), style: context.typo.titleSmall),
         subtitle: Text(
           _getSettingDescription(key),
-          style: const TextStyle(
-            fontSize: 14,
-            color: Colors.grey,
-          ),
+          style: context.typo.bodySmall.copyWith(color: tokens.inkMuted),
         ),
-        secondary: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(
-            _getSettingIcon(key),
-            color: color,
-            size: 24,
-          ),
-        ),
-        activeColor: color,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
     );
   }
@@ -533,28 +416,4 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     }
   }
 
-  void _showHelpDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Notification Settings Help'),
-        content: const SingleChildScrollView(
-          child: Text(
-            '• Workout Reminders: Get notified about scheduled workouts and exercise suggestions\n\n'
-            '• Social Notifications: Receive updates about friend activities and challenges\n\n'
-            '• Achievement Alerts: Celebrate your milestones with achievement notifications\n\n'
-            '• Daily Reminders: Regular reminders for meals, hydration, and activities\n\n'
-            '• AI Recommendations: Personalized suggestions powered by AI\n\n'
-            'You can test each notification type to see how they appear on your device.',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Got it'),
-          ),
-        ],
-      ),
-    );
-  }
 }
