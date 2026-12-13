@@ -120,7 +120,7 @@ class _WeeklyRecapWidgetState extends State<WeeklyRecapWidget>
                 ),
                 child: Icon(
                   Icons.fitness_center_rounded,
-                  color: tokens.brand,
+                  color: tokens.brandText,
                   size: 16,
                 ),
               ),

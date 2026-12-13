@@ -230,7 +230,7 @@ class _TdeeScreenState extends State<TdeeScreen> {
                       hintStyle: context.typo.body.copyWith(color: tokens.inkMuted),
                       prefixIcon: Icon(
                         Icons.person_rounded,
-                        color: tokens.brand,
+                        color: tokens.brandText,
                       ),
                     ),
                     validator: (value) {
@@ -254,7 +254,7 @@ class _TdeeScreenState extends State<TdeeScreen> {
                     decoration: InputDecoration(
                       prefixIcon: Icon(
                         Icons.wc_rounded,
-                        color: tokens.brand,
+                        color: tokens.brandText,
                       ),
                     ),
                     items: const [
@@ -370,7 +370,7 @@ class _TdeeScreenState extends State<TdeeScreen> {
                                 suffixText: 'cm',
                                 prefixIcon: Icon(
                                   Icons.height_rounded,
-                                  color: tokens.brand,
+                                  color: tokens.brandText,
                                 ),
                               ),
                               validator: (value) {
@@ -521,7 +521,7 @@ class _TdeeScreenState extends State<TdeeScreen> {
                           suffixText: _weightUnit,
                           prefixIcon: Icon(
                             Icons.monitor_weight_rounded,
-                            color: tokens.brand,
+                            color: tokens.brandText,
                           ),
                         ),
                         validator: (value) {
@@ -553,7 +553,7 @@ class _TdeeScreenState extends State<TdeeScreen> {
                     decoration: InputDecoration(
                       prefixIcon: Icon(
                         Icons.directions_run_rounded,
-                        color: tokens.brand,
+                        color: tokens.brandText,
                       ),
                     ),
                     items: const [
@@ -583,7 +583,7 @@ class _TdeeScreenState extends State<TdeeScreen> {
                     decoration: InputDecoration(
                       prefixIcon: Icon(
                         Icons.flag_rounded,
-                        color: tokens.brand,
+                        color: tokens.brandText,
                       ),
                     ),
                     items: const [
@@ -782,7 +782,7 @@ class _TdeeScreenState extends State<TdeeScreen> {
                   ),
                   child: Icon(
                     icon,
-                    color: tokens.brand,
+                    color: tokens.brandText,
                     size: 24,
                   ),
                 ),

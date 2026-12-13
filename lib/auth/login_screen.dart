@@ -44,7 +44,14 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const SizedBox(height: Space.xxxl),
+                // Pushed from Welcome: give web and desktop a way back.
+                if (ModalRoute.of(context)?.impliesAppBarDismissal ?? false)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: BackButton(color: tokens.ink),
+                  )
+                else
+                  const SizedBox(height: Space.xxxl),
                 // Logo and Brand
                 Container(
                   padding: const EdgeInsets.all(Space.xl),
@@ -56,7 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: Icon(
                     Icons.fitness_center_rounded,
                     size: 60,
-                    color: tokens.brand,
+                    color: tokens.brandText,
                   ),
                 ),
                 const SizedBox(height: Space.xxl),
@@ -100,6 +107,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     hint: 'Enter your password',
                     icon: Icons.lock_outlined,
                     suffixIcon: IconButton(
+                      tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                         color: tokens.inkMuted,
@@ -173,8 +181,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     TregoTextLink(
                       label: 'Sign Up',
                       bold: true,
+                      // Replace, not push: after sign-up only one auth
+                      // screen is left to close, and Back goes to Welcome.
                       onPressed: () {
-                        Navigator.push(
+                        Navigator.pushReplacement(
                           context,
                           MaterialPageRoute(
                             builder: (context) => const RegisterScreen(),

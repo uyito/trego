@@ -34,6 +34,18 @@ class TregoTheme {
         bodySmall: typo.bodySmall,
         labelSmall: typo.label,
       ),
+      // Material's text, outlined and elevated buttons draw their label in
+      // colorScheme.primary (brand), which is about 3:1 on the dark theme.
+      // Use the readable red for their labels and icons instead.
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: tokens.brandText),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(foregroundColor: tokens.brandText),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(foregroundColor: tokens.brandText),
+      ),
       extensions: <ThemeExtension<dynamic>>[tokens],
     );
   }

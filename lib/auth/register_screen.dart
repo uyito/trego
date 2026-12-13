@@ -7,6 +7,7 @@ import '../shared/theme/context_tokens.dart';
 import '../shared/theme/trego_tokens.dart';
 import '../widgets/core/trego_button.dart';
 import '../widgets/core/trego_scaffold.dart';
+import '../widgets/core/trego_text_link.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -41,7 +42,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const SizedBox(height: Space.xxxl),
+                // Pushed from Welcome: give web and desktop a way back.
+                if (ModalRoute.of(context)?.impliesAppBarDismissal ?? false)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: BackButton(color: tokens.ink),
+                  )
+                else
+                  const SizedBox(height: Space.xxxl),
                 // Logo and Brand
                 Container(
                   padding: const EdgeInsets.all(Space.xl),
@@ -53,7 +61,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   child: Icon(
                     Icons.fitness_center_rounded,
                     size: 60,
-                    color: tokens.brand,
+                    color: tokens.brandText,
                   ),
                 ),
                 const SizedBox(height: Space.xxl),
@@ -97,6 +105,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     hint: 'Enter your password',
                     icon: Icons.lock_outlined,
                     suffixIcon: IconButton(
+                      tooltip: _obscurePassword ? 'Show password' : 'Hide password',
                       icon: Icon(
                         _obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                         color: tokens.inkMuted,
@@ -131,6 +140,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     hint: 'Confirm your password',
                     icon: Icons.lock_outlined,
                     suffixIcon: IconButton(
+                      tooltip: _obscureConfirmPassword ? 'Show confirmed password' : 'Hide confirmed password',
                       icon: Icon(
                         _obscureConfirmPassword ? Icons.visibility_outlined : Icons.visibility_off_outlined,
                         color: tokens.inkMuted,
@@ -194,7 +204,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       'Already have an account? ',
                       style: context.typo.body.copyWith(color: tokens.inkMuted),
                     ),
-                    TextButton(
+                    TregoTextLink(
+                      label: 'Sign In',
+                      bold: true,
                       onPressed: () {
                         Navigator.pushReplacement(
                           context,
@@ -203,16 +215,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         );
                       },
-                      style: TextButton.styleFrom(
-                        foregroundColor: tokens.brand,
-                      ),
-                      child: Text(
-                        'Sign In',
-                        style: context.typo.body.copyWith(
-                          fontWeight: FontWeight.w600,
-                          color: tokens.brand,
-                        ),
-                      ),
                     ),
                   ],
                 ),

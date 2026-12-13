@@ -38,7 +38,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           if (provider.hasUnread)
             TextButton(
               onPressed: () => provider.markAllRead(),
-              child: Text('Mark all read', style: context.typo.button.copyWith(color: tokens.brand)),
+              child: Text('Mark all read', style: context.typo.button.copyWith(color: tokens.brandText)),
             ),
         ],
       ),
@@ -177,7 +177,7 @@ class _NotificationTile extends StatelessWidget {
               child: CircleAvatar(
                 radius: 9,
                 backgroundColor: tokens.surface,
-                child: Icon(_iconFor(notification['type'] as String?), size: 12, color: tokens.brand),
+                child: Icon(_iconFor(notification['type'] as String?), size: 12, color: tokens.brandText),
               ),
             ),
           ],

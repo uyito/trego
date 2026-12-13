@@ -24,7 +24,7 @@ class ProgressScreen extends StatelessWidget {
             Material(
               color: tokens.surfaceSunken,
               child: TabBar(
-                labelColor: tokens.brand,
+                labelColor: tokens.brandText,
                 unselectedLabelColor: tokens.inkMuted,
                 indicatorColor: tokens.brand,
                 tabs: const [

@@ -483,7 +483,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
     final tokens = context.tokens;
     return Row(
       children: [
-        Icon(icon, color: tokens.brand, size: 18),
+        Icon(icon, color: tokens.brandText, size: 18),
         const SizedBox(width: 5),
         Text(
           text,
@@ -534,7 +534,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
                     backgroundColor: tokens.surface,
                     child: IconButton(
                       tooltip: 'Back to recipes',
-                      icon: Icon(Icons.arrow_back, color: tokens.brand),
+                      icon: Icon(Icons.arrow_back, color: tokens.brandText),
                       onPressed: () => setState(() {
                         _showDetail = false;
                         _detailRequest++;
@@ -579,7 +579,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
                 const Spacer(),
                 IconButton(
                   tooltip: 'Fewer portions',
-                  icon: Icon(Icons.remove_circle_outline, color: tokens.brand),
+                  icon: Icon(Icons.remove_circle_outline, color: tokens.brandText),
                   onPressed: _portion > 1 ? () => setState(() => _portion--) : null,
                 ),
                 Text(
@@ -588,7 +588,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
                 ),
                 IconButton(
                   tooltip: 'More portions',
-                  icon: Icon(Icons.add_circle_outline, color: tokens.brand),
+                  icon: Icon(Icons.add_circle_outline, color: tokens.brandText),
                   onPressed: () => setState(() => _portion++),
                 ),
               ],
@@ -631,7 +631,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
             padding: const EdgeInsets.fromLTRB(Space.xl, 28, Space.xl, 0),
             child: Row(
               children: [
-                Icon(Icons.list_alt_rounded, color: tokens.brand),
+                Icon(Icons.list_alt_rounded, color: tokens.brandText),
                 const SizedBox(width: Space.sm),
                 Text('Ingredients', style: context.typo.title),
               ],
@@ -657,7 +657,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
                     children: [
                       Icon(
                         ing['icon'] ?? Icons.circle,
-                        color: tokens.brand,
+                        color: tokens.brandText,
                         size: 22,
                       ),
                       const SizedBox(width: 14),

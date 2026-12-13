@@ -48,7 +48,7 @@ class WelcomeScreen extends StatelessWidget {
                             ),
                             child: ExcludeSemantics(
                               child: Icon(Icons.fitness_center_rounded,
-                                  size: 48, color: tokens.brand),
+                                  size: 48, color: tokens.brandText),
                             ),
                           ),
                         ),
@@ -138,7 +138,7 @@ class _Benefit extends StatelessWidget {
                 borderRadius: BorderRadius.circular(Radii.statTile),
               ),
               child: ExcludeSemantics(
-                child: Icon(icon, color: tokens.brand, size: 22),
+                child: Icon(icon, color: tokens.brandText, size: 22),
               ),
             ),
             const SizedBox(width: Space.md),

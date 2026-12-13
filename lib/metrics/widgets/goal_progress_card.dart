@@ -58,7 +58,7 @@ class GoalProgressCard extends StatelessWidget {
         TextButton(
           onPressed: onEdit,
           child: Text('Set goal',
-              style: context.typo.button.copyWith(color: tokens.brand)),
+              style: context.typo.button.copyWith(color: tokens.brandText)),
         ),
       ],
     );

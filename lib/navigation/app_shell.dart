@@ -157,7 +157,7 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final color = selected ? tokens.brand : tokens.inkMuted;
+    final color = selected ? tokens.brandText : tokens.inkMuted;
     return InkWell(
       onTap: onTap,
       child: Column(

@@ -165,7 +165,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ExcludeSemantics(
-          child: Icon(Icons.mark_email_read_outlined, size: 56, color: tokens.brand),
+          child: Icon(Icons.mark_email_read_outlined, size: 56, color: tokens.brandText),
         ),
         const SizedBox(height: Space.xl),
         Semantics(

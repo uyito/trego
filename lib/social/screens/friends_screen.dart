@@ -96,7 +96,7 @@ class _FriendsScreenState extends State<FriendsScreen> with SingleTickerProvider
         ],
         bottom: TabBar(
           controller: _tabController,
-          labelColor: tokens.brand,
+          labelColor: tokens.brandText,
           unselectedLabelColor: tokens.inkMuted,
           indicatorColor: tokens.brand,
           tabs: [
