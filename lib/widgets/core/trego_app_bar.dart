@@ -69,10 +69,23 @@ class TregoAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   Widget _buildLeading(BuildContext context) {
     if (title != null) {
-      return Text(title!,
-          style: context.typo.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis);
+      return Semantics(
+        header: true,
+        // Same platforms as Material's AppBar: iOS and macOS name routes
+        // themselves.
+        namesRoute: switch (Theme.of(context).platform) {
+          TargetPlatform.android ||
+          TargetPlatform.fuchsia ||
+          TargetPlatform.linux ||
+          TargetPlatform.windows =>
+            true,
+          TargetPlatform.iOS || TargetPlatform.macOS => null,
+        },
+        child: Text(title!,
+            style: context.typo.title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis),
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
