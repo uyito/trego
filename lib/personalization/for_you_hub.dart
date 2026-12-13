@@ -3,7 +3,9 @@ import '../achievements/achievements_screen.dart';
 import '../billing/premium_gate.dart';
 import 'screens/enhanced_recommendations_screen.dart';
 import '../analytics/advanced_analytics_dashboard.dart';
-import '../shared/theme/context_tokens.dart';
+import '../widgets/core/trego_app_bar.dart';
+import '../widgets/core/trego_tab_bar.dart';
+import '../widgets/core/trego_scaffold.dart';
 
 class ForYouHub extends StatefulWidget {
   const ForYouHub({super.key});
@@ -29,32 +31,14 @@ class _ForYouHubState extends State<ForYouHub> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
-    return Scaffold(
-      backgroundColor: tokens.canvas,
-      appBar: AppBar(
-        title: const Text('For You'),
-        backgroundColor: tokens.brand,
-        foregroundColor: tokens.onBrand,
-        bottom: TabBar(
+    // Same header as the rest of the app. Short tab names so none is cut
+    // off on a phone ("Recommendations" was).
+    return TregoScaffold(
+      appBar: TregoAppBar(
+        title: 'For You',
+        bottom: TregoTabBar(
           controller: _tabController,
-          indicatorColor: tokens.onBrand,
-          labelColor: tokens.onBrand,
-          unselectedLabelColor: tokens.onBrand.withValues(alpha: 0.7),
-          tabs: const [
-            Tab(
-              icon: Icon(Icons.auto_awesome),
-              text: 'Recommendations',
-            ),
-            Tab(
-              icon: Icon(Icons.military_tech),
-              text: 'Achievements',
-            ),
-            Tab(
-              icon: Icon(Icons.insights),
-              text: 'Insights',
-            ),
-          ],
+          labels: const ['AI Coach', 'Achievements', 'Insights'],
         ),
       ),
       body: TabBarView(
@@ -64,7 +48,7 @@ class _ForYouHubState extends State<ForYouHub> with TickerProviderStateMixin {
             feature: 'AI recommendations',
             child: EnhancedRecommendationsScreen(),
           ),
-          AchievementsScreen(),
+          AchievementsScreen(embedded: true),
           AdvancedAnalyticsDashboard(),
         ],
       ),

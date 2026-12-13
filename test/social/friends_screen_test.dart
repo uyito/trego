@@ -181,6 +181,6 @@ void main() {
     await tester.tap(find.byIcon(Icons.person_add));
     await tester.pumpAndSettle();
 
-    expect(find.text('Add by username or email'), findsOneWidget);
+    expect(find.text('Username or email'), findsOneWidget);
   });
 }

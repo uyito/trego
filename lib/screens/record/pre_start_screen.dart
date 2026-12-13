@@ -51,10 +51,11 @@ class PreStartScreen extends StatelessWidget {
               child: Row(children: [
                 const Text('🏃', style: TextStyle(fontSize: 22)),
                 const SizedBox(width: Space.sm),
+                // No chevron: the sport can't be changed here yet, so the row
+                // must not look tappable.
                 Expanded(
                   child: Text('Running', style: context.typo.titleSmall),
                 ),
-                Icon(Icons.chevron_right, color: tokens.inkMuted),
               ]),
             ),
             const SizedBox(height: Space.md),
@@ -78,7 +79,7 @@ class PreStartScreen extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: tokens.brand,
                 foregroundColor: tokens.onBrand,
-                disabledBackgroundColor: tokens.surface,
+                disabledBackgroundColor: tokens.surfaceSunken,
                 disabledForegroundColor: tokens.inkMuted,
                 padding: const EdgeInsets.symmetric(vertical: Space.lg),
                 shape: RoundedRectangleBorder(
@@ -86,7 +87,14 @@ class PreStartScreen extends StatelessWidget {
                 ),
                 elevation: 0,
               ),
-              child: Text('START RUN', style: context.typo.button),
+              // The text color follows the state; typo.button carries its own
+              // color, which would hide the disabled look while GPS warms up.
+              child: Text(
+                'START RUN',
+                style: context.typo.button.copyWith(
+                  color: canStart ? tokens.onBrand : tokens.inkMuted,
+                ),
+              ),
             ),
             const SizedBox(height: Space.sm),
             Center(

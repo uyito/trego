@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../account/delete_account_screen.dart';
 import '../achievements/achievements_screen.dart';
 import '../billing/screens/plans_screen.dart';
 import '../metrics/metrics_models.dart';
@@ -62,6 +63,12 @@ class YouScreen extends StatelessWidget {
           _Row(icon: Icons.notifications_none, title: 'Notifications', onTap: () => _push(context, const NotificationSettingsScreen())),
           const SizedBox(height: Space.xl),
           _Row(icon: Icons.logout, title: 'Sign out', destructive: true, onTap: () => auth.signOut()),
+          _Row(
+            icon: Icons.delete_outline,
+            title: 'Delete account',
+            destructive: true,
+            onTap: () => _push(context, const DeleteAccountScreen()),
+          ),
           const SizedBox(height: Space.xxl),
         ],
       ),

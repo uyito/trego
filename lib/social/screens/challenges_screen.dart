@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../shared/theme/context_tokens.dart';
 import '../../shared/theme/trego_tokens.dart';
 import '../social_service.dart';
+import '../widgets/sub_tab_header.dart';
 
 /// Decorative accent colors for challenge categories. These are per-type
 /// hues with no matching semantic token role (steps reuses tokens.success
@@ -18,7 +19,10 @@ class ChallengesScreen extends StatefulWidget {
   /// Injectable for tests; defaults to a real [SocialService].
   final SocialService? service;
 
-  const ChallengesScreen({super.key, this.service});
+  /// True inside the Social tabs: no second "Challenges" title.
+  final bool embedded;
+
+  const ChallengesScreen({super.key, this.service, this.embedded = false});
 
   @override
   State<ChallengesScreen> createState() => _ChallengesScreenState();
@@ -67,13 +71,26 @@ class _ChallengesScreenState extends State<ChallengesScreen> with SingleTickerPr
     final tokens = context.tokens;
     return Scaffold(
       backgroundColor: tokens.canvas,
-      appBar: AppBar(
+      appBar: widget.embedded
+          ? SubTabHeader(
+              controller: _tabController,
+              labels: [
+                'Active (${_activeChallenges.length})',
+                'Available (${_availableChallenges.length})',
+                'Completed (${_completedChallenges.length})',
+              ],
+              actionIcon: Icons.add,
+              actionLabel: 'Create challenge',
+              onAction: _showCreateChallengeDialog,
+            )
+          : AppBar(
         backgroundColor: tokens.surfaceSunken,
         foregroundColor: tokens.ink,
         title: Text('Challenges', style: context.typo.title),
         actions: [
           IconButton(
             icon: Icon(Icons.add, color: tokens.ink),
+            tooltip: 'Create challenge',
             onPressed: _showCreateChallengeDialog,
           ),
         ],

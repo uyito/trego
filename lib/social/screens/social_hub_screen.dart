@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../shared/theme/context_tokens.dart';
-import '../../shared/theme/trego_tokens.dart';
+import '../../widgets/core/trego_app_bar.dart';
+import '../../widgets/core/trego_tab_bar.dart';
 import '../../widgets/core/trego_scaffold.dart';
 import '../social_service.dart';
 import 'challenges_screen.dart';
@@ -56,51 +56,26 @@ class SocialHubScreenState extends State<SocialHubScreen> with SingleTickerProvi
 
   @override
   Widget build(BuildContext context) {
-    final tokens = context.tokens;
+    // Same header and tabs as the other hubs. The screens inside drop their
+    // own titles (they showed "Social" then "Feed" or "Friends" again).
     return TregoScaffold(
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(56 + 48),
-        child: Material(
-          color: tokens.surfaceSunken,
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                SizedBox(
-                  height: 56,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text('Social', style: context.typo.title),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                TabBar(
-                  controller: _tabController,
-                  labelColor: tokens.brand,
-                  unselectedLabelColor: tokens.inkMuted,
-                  indicatorColor: tokens.brand,
-                  tabs: const [
-                    Tab(text: 'Feed'),
-                    Tab(text: 'Friends'),
-                    Tab(text: 'Challenges'),
-                  ],
-                ),
-              ],
-            ),
-          ),
+      appBar: TregoAppBar(
+        title: 'Social',
+        bottom: TregoTabBar(
+          controller: _tabController,
+          labels: const ['Feed', 'Friends', 'Challenges'],
         ),
       ),
       body: TabBarView(
         controller: _tabController,
         children: [
-          SocialFeedScreen(key: _feedKey, service: widget.service),
-          FriendsScreen(service: widget.service, initialTab: widget.friendsInitialTab),
-          const ChallengesScreen(),
+          SocialFeedScreen(key: _feedKey, service: widget.service, embedded: true),
+          FriendsScreen(
+            service: widget.service,
+            initialTab: widget.friendsInitialTab,
+            embedded: true,
+          ),
+          const ChallengesScreen(embedded: true),
         ],
       ),
     );

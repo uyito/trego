@@ -53,7 +53,8 @@ class TregoTokens extends ThemeExtension<TregoTokens> {
     inkMuted: Color(0xFF8B93A3),
     inkFaint: Color(0xFF5E6674),
     danger: Color(0xFFFF5252),
-    onDanger: Color(0xFFFFFFFF),
+    // Dark text on the bright dark-theme red: 6.0:1 (white is 3.2:1).
+    onDanger: Color(0xFF0E0F12),
   );
 
   static const light = TregoTokens(

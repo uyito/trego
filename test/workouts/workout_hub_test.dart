@@ -24,8 +24,8 @@ void main() {
       (tester) async {
     await tester.pumpWidget(testApp(const WorkoutHub()));
     await tester.pumpAndSettle();
-    expect(find.byType(AppBar), findsOneWidget);
-    expect(find.byType(TregoAppBar), findsNothing);
+    expect(find.byType(TregoAppBar), findsOneWidget);
+    expect(find.byType(AppBar), findsNothing);
   });
 
   testWidgets('WorkoutHub app bar History action opens WorkoutHistoryScreen',
