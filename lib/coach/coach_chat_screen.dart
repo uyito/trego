@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -111,6 +112,34 @@ class _CoachChatState extends State<CoachChat> {
     await _ask(text);
   }
 
+  /// For the Send and Try again buttons (Enter never leaves the box).
+  ///
+  /// On the web with the screen reader layer on, pressing a button moves the
+  /// browser's focus off the box while the app still counts the box as
+  /// focused, so the box looks ready but takes no keys, even when clicked.
+  /// Letting go of focus and taking it back on the next frame reconnects the
+  /// keyboard. On phones a button press leaves the box focused already.
+  void _keepTypingInBox() {
+    if (!kIsWeb) {
+      _focusNode.requestFocus();
+      return;
+    }
+    _focusNode.unfocus();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focusNode.requestFocus();
+    });
+  }
+
+  void _sendFromButton() {
+    _keepTypingInBox();
+    _send();
+  }
+
+  void _retryFromButton() {
+    _keepTypingInBox();
+    _retryFailed();
+  }
+
   /// Resends the question that failed, exactly as it was, leaving whatever
   /// has been typed since in the box.
   Future<void> _retryFailed() async {
@@ -120,11 +149,6 @@ class _CoachChatState extends State<CoachChat> {
   }
 
   Future<void> _ask(String text) async {
-    // Keep typing in the box. Send and Try again turn off while the coach
-    // thinks, and a button that loses its focus that way can leave the box
-    // looking focused without taking keys (seen on the web build), so the
-    // box takes focus back before either button turns off.
-    _focusNode.requestFocus();
     setState(() {
       _messages.add(_Message(_Role.you, text));
       _sending = true;
@@ -208,8 +232,8 @@ class _CoachChatState extends State<CoachChat> {
             result: _problem!,
             failedQuestion: _failedQuestion,
             onRetry: _failedQuestion != null
-                ? (_sending ? null : _retryFailed)
-                : (_canSend ? _send : null),
+                ? (_sending ? null : _retryFromButton)
+                : (_canSend ? _sendFromButton : null),
           );
     return Center(
       child: ConstrainedBox(
@@ -325,7 +349,7 @@ class _CoachChatState extends State<CoachChat> {
                     disabledBackgroundColor: tokens.surfaceSunken,
                     disabledForegroundColor: tokens.inkMuted,
                   ),
-                  onPressed: _canSend ? _send : null,
+                  onPressed: _canSend ? _sendFromButton : null,
                   icon: const Icon(Icons.send),
                 ),
               ],
