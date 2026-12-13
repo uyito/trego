@@ -4,6 +4,8 @@ import '../../shared/ai_coach_service.dart';
 import '../personalization_service.dart';
 import '../../shared/theme/context_tokens.dart';
 import '../../shared/theme/trego_tokens.dart';
+import '../../coach/coach_chat_screen.dart';
+import '../../widgets/core/trego_button.dart';
 
 /// Category accent colors for recommendation items (fitness/nutrition/
 /// recovery/lifestyle/default). No token role exists for these — they're a
@@ -140,21 +142,16 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'AI Recommendations',
-                      style: context.typo.title.copyWith(color: tokens.ink),
+                RecommendationsHeader(
+                  onAskCoach: _openCoachChat,
+                  refresh: RotationTransition(
+                    turns: _refreshController,
+                    child: IconButton(
+                      tooltip: 'Refresh recommendations',
+                      icon: Icon(Icons.refresh, color: tokens.ink),
+                      onPressed: _refreshRecommendations,
                     ),
-                    RotationTransition(
-                      turns: _refreshController,
-                      child: IconButton(
-                        icon: Icon(Icons.refresh, color: tokens.ink),
-                        onPressed: _refreshRecommendations,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
                 const SizedBox(height: Space.md),
                 Row(
@@ -214,6 +211,10 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
       ),
     );
   }
+
+  void _openCoachChat() => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const CoachChatScreen()),
+      );
 
   Widget _buildFilterDropdown(
     String label,
@@ -544,5 +545,57 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Opening meal: ${meal['name']}')),
     );
+  }
+}
+
+/// The title row: "Ask coach" is a labelled button when the row has room for
+/// it, and an icon with a tooltip when it is narrow or the text is large, so
+/// the title stays whole.
+@visibleForTesting
+class RecommendationsHeader extends StatelessWidget {
+  const RecommendationsHeader(
+      {super.key, required this.onAskCoach, required this.refresh});
+
+  /// Room, in unscaled logical pixels, the row needs to show the label.
+  static const labelBreakpoint = 500.0;
+
+  final VoidCallback onAskCoach;
+  final Widget refresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return LayoutBuilder(builder: (context, constraints) {
+      const base = 16.0;
+      final scale = MediaQuery.textScalerOf(context).scale(base) / base;
+      final roomy = constraints.maxWidth / scale >= labelBreakpoint;
+      return Row(
+        children: [
+          Expanded(
+            child: Text(
+              'AI Recommendations',
+              style: context.typo.title.copyWith(color: tokens.ink),
+            ),
+          ),
+          if (roomy)
+            TregoButton(
+              key: const ValueKey('ask-coach-button'),
+              label: 'Ask coach',
+              variant: TregoButtonVariant.secondary,
+              size: TregoButtonSize.lg,
+              leadingIcon: Icons.forum_outlined,
+              onPressed: onAskCoach,
+            )
+          else
+            IconButton(
+              key: const ValueKey('ask-coach-icon'),
+              tooltip: 'Ask coach',
+              icon: Icon(Icons.forum_outlined, color: tokens.ink),
+              onPressed: onAskCoach,
+            ),
+          refresh,
+        ],
+      );
+    });
   }
 }

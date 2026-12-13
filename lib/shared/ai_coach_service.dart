@@ -49,29 +49,7 @@ class AICoachService {
     return null;
   }
 
-  // Chat with AI coach
-  Future<Map<String, dynamic>?> askAICoach({
-    required String question,
-    String? context, // current_workout, meal_planning, goal_setting
-    Map<String, dynamic>? userContext,
-  }) async {
-    try {
-      final response = await _apiClient.post('/ai-coach/ask', data: {
-        'question': question,
-        if (context != null) 'context': context,
-        if (userContext != null) 'userContext': userContext,
-        'timestamp': DateTime.now().toIso8601String(),
-      });
-      
-      if (response.data != null) {
-        return response.data;
-      }
-    } catch (e) {
-      print('Failed to ask AI coach: $e');
-    }
-    
-    return null;
-  }
+  // Coach chat lives in lib/coach/coach_api.dart (POST /ai-coach/ask).
 
   // Get personalized insights
   Future<List<Map<String, dynamic>>> getPersonalizedInsights({
