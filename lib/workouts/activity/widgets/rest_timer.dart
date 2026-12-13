@@ -66,7 +66,7 @@ class _RestTimerState extends State<RestTimer> {
       mainAxisAlignment: MainAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(_fmt(_remaining), style: typo.stat.copyWith(color: tokens.brand)),
+        Text(_fmt(_remaining), style: typo.stat.copyWith(color: tokens.brandText)),
         const SizedBox(width: 16),
         TextButton(
           onPressed: _finish,

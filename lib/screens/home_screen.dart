@@ -321,7 +321,7 @@ class _QuickLinkCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: tokens.brand),
+              Icon(icon, color: tokens.brandText),
               const SizedBox(height: Space.sm),
               Text(title, style: typo.titleSmall.copyWith(color: tokens.ink)),
               const SizedBox(height: 2),

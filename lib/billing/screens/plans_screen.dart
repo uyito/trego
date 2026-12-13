@@ -359,7 +359,7 @@ class _StatusCard extends StatelessWidget {
           children: [
             Icon(
               sub.premium ? Icons.workspace_premium : Icons.person_outline,
-              color: sub.premium ? tokens.brand : tokens.inkMuted,
+              color: sub.premium ? tokens.brandText : tokens.inkMuted,
               size: 28,
             ),
             const SizedBox(width: Space.md),

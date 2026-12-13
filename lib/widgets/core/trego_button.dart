@@ -31,7 +31,7 @@ class TregoButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final enabled = onPressed != null && !loading;
-    final height = size == TregoButtonSize.lg ? 52.0 : 44.0;
+    final height = size == TregoButtonSize.lg ? 52.0 : 48.0;
     final colors = _colors(tokens);
     final opacity = enabled ? 1.0 : 0.5;
 

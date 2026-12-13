@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../shared/theme/context_tokens.dart';
 
 /// Safely coerce a post/comment's `mentions` JSON (a `List<dynamic>` of maps)
 /// into a typed list.
@@ -45,7 +46,7 @@ class MentionText extends StatelessWidget {
     }
 
     final highlight = baseStyle.copyWith(
-      color: Theme.of(context).colorScheme.primary,
+      color: context.tokens.brandText,
       fontWeight: FontWeight.w600,
     );
 

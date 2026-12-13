@@ -182,7 +182,7 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
           // Tab Bar
           TabBar(
             controller: _tabController,
-            labelColor: tokens.brand,
+            labelColor: tokens.brandText,
             unselectedLabelColor: tokens.inkMuted,
             indicatorColor: tokens.brand,
             tabs: const [
@@ -289,7 +289,7 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
           children: [
             Row(
               children: [
-                Icon(Icons.analytics, color: tokens.brand),
+                Icon(Icons.analytics, color: tokens.brandText),
                 const SizedBox(width: Space.sm),
                 Text(
                   'Progress Analysis',
@@ -352,7 +352,7 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
           children: [
             Row(
               children: [
-                Icon(Icons.psychology, color: tokens.brand),
+                Icon(Icons.psychology, color: tokens.brandText),
                 const SizedBox(width: Space.sm),
                 Text(
                   'AI Coach Recommendations',

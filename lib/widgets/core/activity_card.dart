@@ -123,13 +123,13 @@ class ActivityCard extends StatelessWidget {
                           Icon(
                             activity.userHasKudosed ? Icons.favorite : Icons.favorite_border,
                             size: 16,
-                            color: activity.userHasKudosed ? tokens.brand : tokens.inkMuted,
+                            color: activity.userHasKudosed ? tokens.brandText : tokens.inkMuted,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             '${activity.kudosCount}',
                             style: typo.bodySmall.copyWith(
-                              color: activity.userHasKudosed ? tokens.brand : tokens.inkMuted,
+                              color: activity.userHasKudosed ? tokens.brandText : tokens.inkMuted,
                               fontWeight: FontWeight.w600,
                             ),
                           ),

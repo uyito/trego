@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:trego/shared/theme/contrast.dart';
 import 'package:trego/shared/theme/trego_tokens.dart';
 
 void main() {
@@ -47,4 +48,13 @@ void main() {
     expect(Radii.standardCard, 16.0);
     expect(Radii.screenWrapper, 20.0);
   });
+
+  for (final entry in {'dark': TregoTokens.dark, 'light': TregoTokens.light}.entries) {
+    test('brandText reads at WCAG AA on every ${entry.key} background', () {
+      final t = entry.value;
+      for (final bg in [t.canvas, t.surface, t.surfaceSunken]) {
+        expect(contrastRatio(t.brandText, bg), greaterThanOrEqualTo(4.5));
+      }
+    });
+  }
 }

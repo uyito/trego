@@ -582,7 +582,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                         child: Text(
                           '${achievement.currentValue ?? 0} / ${achievement.requirement} ${achievement.unit}',
                           style: context.typo.body.copyWith(
-                            color: tokens.brand,
+                            color: tokens.brandText,
                             fontWeight: FontWeight.w600,
                           ),
                         ),

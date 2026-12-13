@@ -102,7 +102,7 @@ class _Message extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               ExcludeSemantics(
-                  child: Icon(icon, size: 48, color: tokens.brand)),
+                  child: Icon(icon, size: 48, color: tokens.brandText)),
               const SizedBox(height: Space.lg),
               Semantics(
                 container: true,

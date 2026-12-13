@@ -121,7 +121,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
                           ),
                           child: Icon(
                             completed ? Icons.check_rounded : Icons.fitness_center_rounded,
-                            color: completed ? tokens.success : tokens.brand,
+                            color: completed ? tokens.success : tokens.brandText,
                             size: 20,
                           ),
                         ),

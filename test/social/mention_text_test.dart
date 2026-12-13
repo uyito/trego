@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:trego/shared/theme/context_tokens.dart';
 import 'package:trego/social/widgets/mention_text.dart';
 
-Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
+import '../helpers/test_app.dart';
+
+Widget _wrap(Widget child) => testApp(Scaffold(body: child));
 
 /// Pulls every TextSpan (with text) out of a Text.rich, paired with its color.
 List<(String, Color?)> _spans(WidgetTester tester) {
@@ -47,7 +50,7 @@ void main() {
     expect(find.byType(RichText), findsWidgets); // (Text builds a RichText too)
   });
 
-  testWidgets('highlights a resolved @handle in primary color', (tester) async {
+  testWidgets('highlights a resolved @handle in readable brand red', (tester) async {
     await tester.pumpWidget(_wrap(
       MentionText(
         content: 'great run @bob!',
@@ -57,7 +60,7 @@ void main() {
       ),
     ));
 
-    final primary = Theme.of(tester.element(find.byType(MentionText))).colorScheme.primary;
+    final primary = tester.element(find.byType(MentionText)).tokens.brandText;
     final spans = _spans(tester);
     final mentionSpan = spans.firstWhere((s) => s.$1 == '@bob');
     expect(mentionSpan.$2, primary);
@@ -75,8 +78,8 @@ void main() {
       ),
     ));
 
-    final primary = Theme.of(tester.element(find.byType(MentionText))).colorScheme.primary;
-    // @ghost is not in the mentions list → rendered plain, so no primary-colored span.
+    final primary = tester.element(find.byType(MentionText)).tokens.brandText;
+    // @ghost is not in the mentions list → rendered plain, so no red span.
     expect(_spans(tester).any((s) => s.$2 == primary), isFalse);
   });
 
@@ -89,7 +92,7 @@ void main() {
         ],
       ),
     ));
-    final primary = Theme.of(tester.element(find.byType(MentionText))).colorScheme.primary;
+    final primary = tester.element(find.byType(MentionText)).tokens.brandText;
     expect(_spans(tester).any((s) => s.$2 == primary), isFalse);
   });
 }
