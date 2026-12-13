@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'auth/login_screen.dart';
 import 'auth/register_screen.dart';
+import 'auth/welcome_screen.dart';
 import 'billing/billing_provider.dart';
 import 'metrics/metrics_api_client.dart';
 import 'metrics/metrics_provider.dart';
@@ -136,40 +137,11 @@ class _TregoAppState extends State<TregoApp> {
   }
 
   Widget _buildAuthScreen(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.fitness_center, size: 120),
-              const SizedBox(height: 32),
-              Text(
-                'Welcome to Trego',
-                style: Theme.of(context).textTheme.displayLarge?.copyWith(fontSize: 28),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Your AI-powered fitness companion',
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-              const SizedBox(height: 48),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.pushNamed(context, '/register'),
-                  child: const Text('Get Started'),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: () => Navigator.pushNamed(context, '/login'),
-                child: const Text('Already have an account? Sign In'),
-              ),
-            ],
-          ),
-        ),
+    return Builder(
+      // Builder gives a context under MaterialApp's Navigator.
+      builder: (context) => WelcomeScreen(
+        onGetStarted: () => Navigator.pushNamed(context, '/register'),
+        onSignIn: () => Navigator.pushNamed(context, '/login'),
       ),
     );
   }
