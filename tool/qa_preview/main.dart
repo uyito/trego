@@ -11,6 +11,7 @@
 // Never ship this build: it is for QA only.
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:provider/provider.dart';
 import 'package:trego/app.dart';
 import 'package:trego/auth/welcome_screen.dart';
@@ -38,6 +39,9 @@ import 'package:trego/tracker/run_model.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Keep the accessibility tree on, so a browser test can find buttons by
+  // their labels (and so QA sees what a screen reader gets).
+  SemanticsBinding.instance.ensureSemantics();
   try {
     await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform);
