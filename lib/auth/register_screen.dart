@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:trego/auth/auth_form.dart';
 import 'package:trego/auth/auth_service.dart';
 import 'package:trego/auth/login_screen.dart';
 import 'package:trego/auth/social_sign_in_buttons.dart';
@@ -72,22 +73,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextFormField(
                   controller: _emailController,
                   style: context.typo.body,
-                  decoration: _inputDecoration(
+                  decoration: authInputDecoration(
                     context,
                     label: 'Email',
                     hint: 'Enter your email',
                     icon: Icons.email_outlined,
                   ),
                   keyboardType: TextInputType.emailAddress,
-                  validator: (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
-                    }
-                    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-                      return 'Please enter a valid email';
-                    }
-                    return null;
-                  },
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  autofillHints: const [AutofillHints.email],
+                  validator: validateEmail,
                 ),
                 const SizedBox(height: Space.lg),
 
@@ -95,7 +91,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextFormField(
                   controller: _passwordController,
                   style: context.typo.body,
-                  decoration: _inputDecoration(
+                  decoration: authInputDecoration(
                     context,
                     label: 'Password',
                     hint: 'Enter your password',
@@ -129,7 +125,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextFormField(
                   controller: _confirmPasswordController,
                   style: context.typo.body,
-                  decoration: _inputDecoration(
+                  decoration: authInputDecoration(
                     context,
                     label: 'Confirm Password',
                     hint: 'Confirm your password',
@@ -229,36 +225,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  InputDecoration _inputDecoration(
-    BuildContext context, {
-    required String label,
-    required String hint,
-    required IconData icon,
-    Widget? suffixIcon,
-  }) {
-    final tokens = context.tokens;
-    OutlineInputBorder border(Color color) => OutlineInputBorder(
-          borderRadius: BorderRadius.circular(Radii.button),
-          borderSide: BorderSide(color: color),
-        );
-    return InputDecoration(
-      labelText: label,
-      hintText: hint,
-      labelStyle: context.typo.body.copyWith(color: tokens.inkMuted),
-      hintStyle: context.typo.body.copyWith(color: tokens.inkFaint),
-      prefixIcon: Icon(icon, color: tokens.inkMuted),
-      suffixIcon: suffixIcon,
-      filled: true,
-      fillColor: tokens.surface,
-      border: border(tokens.border),
-      enabledBorder: border(tokens.border),
-      focusedBorder: border(tokens.brand),
-      errorBorder: border(tokens.danger),
-      focusedErrorBorder: border(tokens.danger),
-      errorStyle: context.typo.bodySmall.copyWith(color: tokens.danger),
-    );
-  }
-
   /// Pops this screen only while it is still the top route. TregoApp also
   /// pops back to home when auth flips; if that ran first, this screen is
   /// already leaving and a second pop would remove home itself.
@@ -292,7 +258,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       await _authService.signUpWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
-        name: _emailController.text.split('@')[0], // Use email prefix as name
+        name: _emailController.text.trim().split('@')[0], // Use email prefix as name
       );
 
       // Auth state change will automatically trigger navigation via AppStateProvider
