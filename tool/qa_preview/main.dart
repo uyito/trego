@@ -108,7 +108,7 @@ bool _openCoach = false;
 /// earned, Speed Demon at a 30-minute best 5K, distance and streak part way).
 bool _openAchievements = false;
 
-class _QaAchievements implements AchievementService {
+class _QaAchievements extends AchievementService {
   @override
   Future<List<Achievement>> getUserAchievements(String userId) async {
     final now = DateTime.now();
@@ -124,9 +124,6 @@ class _QaAchievements implements AchievementService {
         },
     ];
   }
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _QaAppState extends ChangeNotifier implements AppStateProvider {
