@@ -279,6 +279,7 @@ class EnhancedApiClient {
     String path, {
     Object? data,
     Map<String, dynamic>? queryParameters,
+    Duration? receiveTimeout,
   }) async {
     final response = await _dio.request<dynamic>(
       path,
@@ -286,6 +287,8 @@ class EnhancedApiClient {
       queryParameters: queryParameters,
       options: Options(
         method: method,
+        // Null keeps the client's default (30 seconds).
+        receiveTimeout: receiveTimeout,
         validateStatus: (_) => true,
         extra: const {_rawKey: true},
       ),

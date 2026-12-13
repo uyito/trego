@@ -184,9 +184,9 @@ void main() {
     final (coach, _) = await pumpChat(tester);
     await tester.enterText(field(), 'a' * (CoachApi.maxLength + 5));
     await tester.pump();
-    expect(find.text('${CoachApi.maxLength + 5} / ${CoachApi.maxLength}'),
-        findsOneWidget);
-    expect(find.text('Keep it to ${CoachApi.maxLength} characters or fewer'),
+    expect(
+        find.text('${CoachApi.maxLength + 5} / ${CoachApi.maxLength}. '
+            'Keep it to ${CoachApi.maxLength} characters or fewer.'),
         findsOneWidget);
     expect(tester.widget<IconButton>(find.byType(IconButton).last).onPressed,
         isNull);
@@ -240,4 +240,69 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('text typed while waiting is kept when the ask fails',
+      (tester) async {
+    final (coach, _) = await pumpChat(tester);
+    coach.hold = Completer();
+    coach.replies.add(const RawApiResponse(503, {
+      'success': false,
+      'error': {'code': 'AI_COACH_CHAT_001', 'message': 'down'}
+    }));
+    await tester.enterText(field(), 'First question');
+    await tester.pump();
+    await tester.tap(sendButton());
+    await tester.pump();
+    await tester.enterText(field(), 'Second thought');
+    await tester.pump();
+    coach.hold!.complete();
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field()).controller!.text,
+        'First question\n\nSecond thought');
+    expect(find.textContaining("couldn't answer just now"), findsOneWidget);
+  });
+
+  testWidgets('a long answer opens at its first line', (tester) async {
+    tester.view.physicalSize = const Size(400, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final (coach, _) = await pumpChat(tester);
+    final long = List.generate(80, (i) => 'Line $i of the plan.').join('\n');
+    coach.replies.add(RawApiResponse(200, {'success': true, 'data': long}));
+    await tester.enterText(field(), 'Plan please');
+    await tester.pump();
+    await tester.tap(sendButton());
+    await tester.pumpAndSettle();
+    final listTop = tester.getTopLeft(find.byType(ListView)).dy;
+    final answerTop = tester.getTopLeft(find.byType(SelectableText)).dy;
+    expect(answerTop, greaterThanOrEqualTo(listTop));
+    expect(answerTop, lessThan(listTop + 100));
+  });
+
+  testWidgets('short screen, big text, keyboard up and an error: no overflow',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final (coach, _) = await pumpChat(tester);
+    coach.replies.add(const RawApiResponse(503, {'success': false}));
+    await tester.enterText(field(), 'Question');
+    await tester.pump();
+    await tester.tap(sendButton());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining("couldn't answer just now"), findsOneWidget);
+    // A conversation too, then another failure.
+    await tester.tap(sendButton());
+    await tester.pumpAndSettle();
+    coach.replies.add(const RawApiResponse(503, {'success': false}));
+    await tester.enterText(field(), 'Again');
+    await tester.pump();
+    await tester.tap(sendButton());
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
 }

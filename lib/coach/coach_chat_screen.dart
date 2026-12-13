@@ -65,6 +65,7 @@ class _CoachChatState extends State<CoachChat> {
   final _focusNode = FocusNode();
   final _scrollController = ScrollController();
   final _messages = <_Message>[];
+  final _newestAnswerKey = GlobalKey();
   bool _sending = false;
   CoachResult? _problem;
 
@@ -99,24 +100,26 @@ class _CoachChatState extends State<CoachChat> {
       _problem = null;
     });
     _controller.clear();
-    _scrollToEnd();
+    _scrollToNewest();
 
     final result = await widget.api.ask(text);
     if (!mounted) return;
+    final answered = result.outcome == CoachOutcome.answered;
     setState(() {
       _sending = false;
-      if (result.outcome == CoachOutcome.answered) {
+      if (answered) {
         _messages.add(_Message(_Role.coach, result.text!));
       } else {
         // Not answered: take the question back off the list and put it back
-        // in the field, so nothing typed is lost and retrying is one tap.
+        // in the field, ahead of anything typed since, so nothing is lost
+        // and retrying is one tap.
         _messages.removeLast();
-        if (_controller.text.isEmpty) {
-          _controller.value = TextEditingValue(
-            text: text,
-            selection: TextSelection.collapsed(offset: text.length),
-          );
-        }
+        final typedSince = _controller.text.trim();
+        final restored = typedSince.isEmpty ? text : '$text\n\n$typedSince';
+        _controller.value = TextEditingValue(
+          text: restored,
+          selection: TextSelection.collapsed(offset: restored.length),
+        );
         _problem = result;
       }
     });
@@ -125,18 +128,31 @@ class _CoachChatState extends State<CoachChat> {
       // show the plans instead of this chat.
       context.read<BillingProvider>().refresh();
     }
-    _scrollToEnd();
+    _scrollToNewest(showStartOfAnswer: answered);
   }
 
-  void _scrollToEnd() {
+  /// The list is reversed, so offset 0 is the newest item. A long answer
+  /// is shown from its first line instead of its last.
+  void _scrollToNewest({bool showStartOfAnswer = false}) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scrollController.hasClients) return;
-      final end = _scrollController.position.maxScrollExtent;
-      if (MediaQuery.of(context).disableAnimations) {
-        _scrollController.jumpTo(end);
-      } else {
-        _scrollController.animateTo(end,
+      final animate = !MediaQuery.of(context).disableAnimations;
+      final answer = _newestAnswerKey.currentContext;
+      final viewport = _scrollController.position.viewportDimension;
+      final answerHeight = answer?.size?.height ?? 0;
+      if (showStartOfAnswer && answer != null && answerHeight > viewport) {
+        Scrollable.ensureVisible(
+          answer,
+          // In a reversed list, 1.0 puts the answer's top at the top.
+          alignment: 1.0,
+          duration: animate ? Motion.defaultD : Duration.zero,
+          curve: Motion.defaultCurve,
+        );
+      } else if (animate) {
+        _scrollController.animateTo(0,
             duration: Motion.defaultD, curve: Motion.defaultCurve);
+      } else {
+        _scrollController.jumpTo(0);
       }
     });
   }
@@ -151,25 +167,21 @@ class _CoachChatState extends State<CoachChat> {
 
   @override
   Widget build(BuildContext context) {
+    final problem = _problem == null
+        ? null
+        : _ProblemPanel(result: _problem!, onRetry: _canSend ? _send : null);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
         child: Column(
           children: [
+            // The problem panel scrolls with the chat, so a short screen
+            // with the keyboard up never runs out of room.
             Expanded(
               child: _messages.isEmpty && !_sending
-                  ? _EmptyState(onSuggestion: _useSuggestion)
-                  : _buildTranscript(context),
+                  ? _EmptyState(onSuggestion: _useSuggestion, problem: problem)
+                  : _buildTranscript(context, problem),
             ),
-            if (_problem != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                    Space.lg, Space.sm, Space.lg, 0),
-                child: _ProblemPanel(
-                  result: _problem!,
-                  onRetry: _canSend ? _send : null,
-                ),
-              ),
             _buildComposer(context),
           ],
         ),
@@ -177,20 +189,29 @@ class _CoachChatState extends State<CoachChat> {
     );
   }
 
-  Widget _buildTranscript(BuildContext context) {
+  Widget _buildTranscript(BuildContext context, Widget? problem) {
     final lastCoach = _messages.lastIndexWhere((m) => m.role == _Role.coach);
-    return ListView.builder(
-      controller: _scrollController,
-      padding: const EdgeInsets.all(Space.lg),
-      itemCount: _messages.length + (_sending ? 1 : 0),
-      itemBuilder: (context, i) {
-        if (i == _messages.length) return const _Thinking();
-        return _Bubble(
+    // Newest first, drawn bottom-up, so the newest stays in view when the
+    // keyboard opens.
+    final items = <Widget>[
+      if (problem != null)
+        Padding(
+            padding: const EdgeInsets.only(bottom: Space.md), child: problem),
+      if (_sending) const _Thinking(),
+      for (var i = _messages.length - 1; i >= 0; i--)
+        _Bubble(
+          key: i == lastCoach ? _newestAnswerKey : null,
           message: _messages[i],
           // Only the newest answer is read out as it arrives.
           announce: i == lastCoach && i == _messages.length - 1,
-        );
-      },
+        ),
+    ];
+    return ListView(
+      controller: _scrollController,
+      reverse: true,
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.all(Space.lg),
+      children: items,
     );
   }
 
@@ -198,6 +219,7 @@ class _CoachChatState extends State<CoachChat> {
     final tokens = context.tokens;
     final length = _controller.text.trim().length;
     final tooLong = length > CoachApi.maxLength;
+    final nearLimit = length > CoachApi.maxLength - 200;
     OutlineInputBorder border(Color color) => OutlineInputBorder(
           borderRadius: BorderRadius.circular(Radii.button),
           borderSide: BorderSide(color: color),
@@ -206,78 +228,83 @@ class _CoachChatState extends State<CoachChat> {
       top: false,
       child: Padding(
         padding: const EdgeInsets.all(Space.lg),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Expanded(
-              child: Shortcuts(
-                // Enter sends on a hardware keyboard; Shift+Enter adds a line.
-                shortcuts: const {
-                  SingleActivator(LogicalKeyboardKey.enter): _SendIntent(),
-                  SingleActivator(LogicalKeyboardKey.numpadEnter):
-                      _SendIntent(),
-                },
-                child: Actions(
-                  actions: {
-                    _SendIntent:
-                        _SendAction(controller: _controller, onSend: _send),
-                  },
-                  child: TextField(
-                    controller: _controller,
-                    focusNode: _focusNode,
-                    minLines: 1,
-                    maxLines: 5,
-                    keyboardType: TextInputType.multiline,
-                    textCapitalization: TextCapitalization.sentences,
-                    style: context.typo.body.copyWith(color: tokens.ink),
-                    decoration: InputDecoration(
-                      labelText: 'Message your coach',
-                      labelStyle:
-                          context.typo.body.copyWith(color: tokens.inkMuted),
-                      filled: true,
-                      fillColor: tokens.surface,
-                      border: border(tokens.border),
-                      enabledBorder:
-                          border(tooLong ? tokens.danger : tokens.border),
-                      focusedBorder:
-                          border(tooLong ? tokens.danger : tokens.brand),
-                      // Counter only near the limit, so it isn't noise.
-                      counterText: length > CoachApi.maxLength - 200
-                          ? '$length / ${CoachApi.maxLength}'
-                          : null,
-                      counterStyle: context.typo.body.copyWith(
-                          color: tooLong ? tokens.danger : tokens.inkMuted),
-                      errorText: tooLong
-                          ? 'Keep it to ${CoachApi.maxLength} characters or fewer'
-                          : null,
-                      errorStyle:
-                          context.typo.body.copyWith(color: tokens.danger),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(
+                  child: Shortcuts(
+                    // Enter sends on a hardware keyboard; Shift+Enter adds a
+                    // line.
+                    shortcuts: const {
+                      SingleActivator(LogicalKeyboardKey.enter): _SendIntent(),
+                      SingleActivator(LogicalKeyboardKey.numpadEnter):
+                          _SendIntent(),
+                    },
+                    child: Actions(
+                      actions: {
+                        _SendIntent: _SendAction(
+                            controller: _controller, onSend: _send),
+                      },
+                      child: TextField(
+                        controller: _controller,
+                        focusNode: _focusNode,
+                        minLines: 1,
+                        maxLines: 5,
+                        keyboardType: TextInputType.multiline,
+                        textCapitalization: TextCapitalization.sentences,
+                        style: context.typo.body.copyWith(color: tokens.ink),
+                        decoration: InputDecoration(
+                          hintText: 'Message your coach',
+                          hintStyle: context.typo.body
+                              .copyWith(color: tokens.inkMuted),
+                          filled: true,
+                          fillColor: tokens.surface,
+                          border: border(tokens.border),
+                          enabledBorder:
+                              border(tooLong ? tokens.danger : tokens.border),
+                          focusedBorder:
+                              border(tooLong ? tokens.danger : tokens.brand),
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(width: Space.sm),
-            Padding(
-              // Line the button up with the field, not its counter.
-              padding: EdgeInsets.only(
-                  bottom: (tooLong || length > CoachApi.maxLength - 200)
-                      ? 24
-                      : 4),
-              child: IconButton.filled(
-                tooltip: 'Send',
-                constraints:
-                    const BoxConstraints.tightFor(width: 48, height: 48),
-                style: IconButton.styleFrom(
-                  backgroundColor: tokens.brand,
-                  foregroundColor: tokens.onBrand,
-                  disabledBackgroundColor: tokens.surfaceSunken,
-                  disabledForegroundColor: tokens.inkMuted,
+                const SizedBox(width: Space.sm),
+                IconButton.filled(
+                  tooltip: 'Send',
+                  constraints:
+                      const BoxConstraints.tightFor(width: 48, height: 48),
+                  style: IconButton.styleFrom(
+                    backgroundColor: tokens.brand,
+                    foregroundColor: tokens.onBrand,
+                    disabledBackgroundColor: tokens.surfaceSunken,
+                    disabledForegroundColor: tokens.inkMuted,
+                  ),
+                  onPressed: _canSend ? _send : null,
+                  icon: const Icon(Icons.send),
                 ),
-                onPressed: _canSend ? _send : null,
-                icon: const Icon(Icons.send),
-              ),
+              ],
             ),
+            // Counter only near the limit, so it isn't noise.
+            if (nearLimit)
+              Padding(
+                padding: const EdgeInsets.only(top: Space.xs),
+                child: Semantics(
+                  liveRegion: tooLong,
+                  child: Text(
+                    tooLong
+                        ? '$length / ${CoachApi.maxLength}. Keep it to '
+                            '${CoachApi.maxLength} characters or fewer.'
+                        : '$length / ${CoachApi.maxLength}',
+                    style: context.typo.body.copyWith(
+                        color: tooLong ? tokens.danger : tokens.inkMuted),
+                  ),
+                ),
+              ),
           ],
         ),
       ),
@@ -308,18 +335,23 @@ class _SendAction extends Action<_SendIntent> {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.onSuggestion});
+  const _EmptyState({required this.onSuggestion, this.problem});
 
   final ValueChanged<String> onSuggestion;
+
+  /// Shown above the intro when the first question failed.
+  final Widget? problem;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(Space.xl),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (problem != null) ...[problem!, const SizedBox(height: Space.xl)],
           ExcludeSemantics(
               child: Icon(Icons.forum_outlined, size: 40, color: tokens.brand)),
           const SizedBox(height: Space.md),
@@ -368,7 +400,7 @@ class _EmptyState extends StatelessWidget {
 }
 
 class _Bubble extends StatelessWidget {
-  const _Bubble({required this.message, required this.announce});
+  const _Bubble({super.key, required this.message, required this.announce});
 
   final _Message message;
   final bool announce;

@@ -8,9 +8,14 @@ typedef CoachTransport = Future<RawApiResponse> Function(
   Object? data,
 });
 
+/// The server gives the AI provider up to 2 minutes; waiting less would show
+/// a failure for an answer that is still coming (and a retry pays twice).
+const coachReceiveTimeout = Duration(seconds: 130);
+
 Future<RawApiResponse> _defaultTransport(String method, String path,
         {Object? data}) =>
-    EnhancedApiClient.instance.send(method, path, data: data);
+    EnhancedApiClient.instance.send(method, path,
+        data: data, receiveTimeout: coachReceiveTimeout);
 
 /// How a question to the coach ended.
 enum CoachOutcome {
@@ -21,7 +26,8 @@ enum CoachOutcome {
   /// coach refused for lack of a subscription).
   premiumRequired,
 
-  /// The server has no fitness profile for this user yet.
+  /// The server has no fitness profile for this user yet (older servers;
+  /// current ones answer from an empty profile).
   profileMissing,
 
   /// The server rejected the message itself (empty or too long).

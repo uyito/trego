@@ -150,16 +150,24 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
                         style: context.typo.title.copyWith(color: tokens.ink),
                       ),
                     ),
-                    TregoButton(
-                      label: 'Ask coach',
-                      variant: TregoButtonVariant.secondary,
-                      size: TregoButtonSize.lg,
-                      leadingIcon: Icons.forum_outlined,
-                      onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (_) => const CoachChatScreen()),
+                    // A labelled button where there's room; an icon with a
+                    // tooltip on narrow screens so the title can stay whole.
+                    if (MediaQuery.sizeOf(context).width /
+                            MediaQuery.textScalerOf(context).scale(1) >=
+                        400)
+                      TregoButton(
+                        label: 'Ask coach',
+                        variant: TregoButtonVariant.secondary,
+                        size: TregoButtonSize.lg,
+                        leadingIcon: Icons.forum_outlined,
+                        onPressed: _openCoachChat,
+                      )
+                    else
+                      IconButton(
+                        tooltip: 'Ask coach',
+                        icon: Icon(Icons.forum_outlined, color: tokens.ink),
+                        onPressed: _openCoachChat,
                       ),
-                    ),
                     RotationTransition(
                       turns: _refreshController,
                       child: IconButton(
@@ -228,6 +236,10 @@ class _EnhancedRecommendationsScreenState extends State<EnhancedRecommendationsS
       ),
     );
   }
+
+  void _openCoachChat() => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const CoachChatScreen()),
+      );
 
   Widget _buildFilterDropdown(
     String label,
