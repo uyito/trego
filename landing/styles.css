@@ -196,17 +196,17 @@ main:focus { outline: none; }
 /* Legal pages (/privacy, /terms) */
 .legal-header { border-bottom: 1px solid var(--border); }
 .legal-header .container { display: flex; align-items: center; min-height: 68px; }
-.legal:focus { outline: none; }
+
 .legal-body { max-width: 46rem; padding: 2.5rem 0 4rem; }
 .legal-body h1 { font-size: clamp(2rem, 6vw, 2.8rem); margin: 1.5rem 0 .5rem; }
-.legal-body h2 { font-size: 1.35rem; margin: 2.5rem 0 .75rem; scroll-margin-top: 1.5rem; }
+.legal-body h2 { font-size: 1.35rem; margin: 2.5rem 0 .75rem; }
 .legal-body h3 { font-size: 1.05rem; margin: 1.5rem 0 .5rem; }
 .legal-body p, .legal-body li { color: var(--ink-muted); line-height: 1.65; }
 .legal-body strong { color: var(--ink); }
 .legal-body ul, .legal-body ol { padding-left: 1.25rem; }
 .legal-body li + li { margin-top: .4rem; }
 .legal-body a { color: var(--brand-text); }
-.legal-body section { scroll-margin-top: 1.5rem; }
+html.legal-page { scroll-padding-top: 1.5rem; }
 .legal-meta { font-size: .95rem; }
 .draft-banner { background: var(--surface); border: 1px solid var(--control-border); border-left: 4px solid var(--brand); border-radius: 12px; padding: 1rem 1.25rem; color: var(--ink) !important; margin: 0; }
 .legal-toc { background: var(--surface-sunken); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-top: 1.5rem; }

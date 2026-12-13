@@ -10,7 +10,7 @@ Static site served by the Render static site `trego-landing` (https://trego-land
 The contact address appears in several `mailto:` links. To change it everywhere:
 
 ```
-sed -i 's/developreachly@gmail.com/NEW_ADDRESS/g' landing/index.html landing/billing/*/index.html
+sed -i 's/developreachly@gmail.com/NEW_ADDRESS/g' landing/index.html landing/billing/*/index.html landing/privacy/index.html landing/terms/index.html
 ```
 
 ## Privacy policy and terms
