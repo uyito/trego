@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/semantics.dart' show SemanticsBinding;
 import 'package:provider/provider.dart';
 
 import '../billing/billing_provider.dart';
@@ -124,11 +125,13 @@ class _CoachChatState extends State<CoachChat> {
   /// the box looks ready and takes no keys, even when clicked (seen in browser
   /// QA). Taking focus back at the moment of the press came too early, so the
   /// box is reconnected once the coach has replied, see [_reconnectBox].
+  /// Without the screen reader layer nothing is cut off, so nothing is done:
+  /// on a phone's browser a refocus without a tap could close the keyboard.
   void _focusAfterButton() {
-    if (kIsWeb) {
-      _reconnectBoxWhenAnswered = true;
-    } else {
+    if (!kIsWeb) {
       _focusNode.requestFocus();
+    } else if (SemanticsBinding.instance.semanticsEnabled) {
+      _reconnectBoxWhenAnswered = true;
     }
   }
 
@@ -136,7 +139,9 @@ class _CoachChatState extends State<CoachChat> {
   /// the web build hand the browser's typing back to the box, the same as
   /// clicking somewhere else and then on the box. Only used on the web.
   void _reconnectBox() {
-    if (!_focusNode.hasFocus) return;
+    // Never cut off a word an input method (Japanese, Chinese...) is still
+    // putting together; the box was still connected if one is under way.
+    if (!_focusNode.hasFocus || _controller.value.composing.isValid) return;
     _focusNode.unfocus();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focusNode.requestFocus();
@@ -471,6 +476,7 @@ class _EmptyState extends StatelessWidget {
                 Semantics(
                   container: true,
                   button: true,
+                  focusable: true,
                   label: s,
                   onTap: () => onSuggestion(s),
                   excludeSemantics: true,

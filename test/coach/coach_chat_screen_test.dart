@@ -98,6 +98,9 @@ void main() {
         reason: 'answers can be copied');
   });
 
+  // Guards the outcome on phones. The web-only reconnect (screen reader layer
+  // on) can't be reproduced here, since tests don't run the web engine's
+  // text input; it is covered by browser QA on the test copy.
   testWidgets('the box keeps focus after Send and Try again', (tester) async {
     final (coach, _) = await pumpChat(tester);
     bool boxHasFocus() => tester
@@ -144,6 +147,7 @@ void main() {
         matchesSemantics(
           label: coachSuggestions.first,
           isButton: true,
+          isFocusable: true,
           hasTapAction: true,
         ));
     await tester.tap(find.byType(ActionChip).first);
