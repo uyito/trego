@@ -13,10 +13,10 @@ class PersonalizationService {
         'count': count.toString(),
         'refreshProfile': refreshProfile.toString(),
       };
-
-      final response = await _apiClient.get('/api/personalization/workouts',
+      
+      final response = await _apiClient.get('/api/personalization/workouts', 
           queryParameters: queryParams);
-
+      
       if (response.data['success'] == true) {
         final data = response.data['data'];
         return List<Map<String, dynamic>>.from(data['recommendations'] ?? []);
@@ -24,7 +24,7 @@ class PersonalizationService {
     } catch (e) {
       print('Get personalized workouts failed: $e');
     }
-
+    
     return [];
   }
 
@@ -32,14 +32,14 @@ class PersonalizationService {
   Future<Map<String, dynamic>?> getNutritionRecommendations() async {
     try {
       final response = await _apiClient.get('/api/personalization/nutrition');
-
+      
       if (response.data['success'] == true) {
         return response.data['data'];
       }
     } catch (e) {
       print('Get nutrition recommendations failed: $e');
     }
-
+    
     return null;
   }
 
@@ -56,18 +56,17 @@ class PersonalizationService {
       if (dietaryPreferences != null) {
         queryParams['preferences'] = dietaryPreferences.join(',');
       }
-
-      final response = await _apiClient.get('/api/personalization/meals',
+      
+      final response = await _apiClient.get('/api/personalization/meals', 
           queryParameters: queryParams);
-
+      
       if (response.data['success'] == true) {
-        return List<Map<String, dynamic>>.from(
-            response.data['recommendations'] ?? []);
+        return List<Map<String, dynamic>>.from(response.data['recommendations'] ?? []);
       }
     } catch (e) {
       print('Get meal recommendations failed: $e');
     }
-
+    
     return [];
   }
 
@@ -79,14 +78,13 @@ class PersonalizationService {
     String? comments,
   }) async {
     try {
-      final response =
-          await _apiClient.post('/api/personalization/feedback', data: {
+      final response = await _apiClient.post('/api/personalization/feedback', data: {
         'recommendationId': recommendationId,
         'feedback': feedback,
         'rating': rating,
         'comments': comments,
       });
-
+      
       return response.data['success'] == true;
     } catch (e) {
       print('Provide feedback failed: $e');
@@ -98,14 +96,14 @@ class PersonalizationService {
   Future<Map<String, dynamic>?> getUserInsights() async {
     try {
       final response = await _apiClient.get('/api/personalization/insights');
-
+      
       if (response.data['success'] == true) {
         return response.data['data'];
       }
     } catch (e) {
       print('Get user insights failed: $e');
     }
-
+    
     return null;
   }
 
@@ -117,14 +115,13 @@ class PersonalizationService {
     Map<String, dynamic>? restrictions,
   }) async {
     try {
-      final response =
-          await _apiClient.put('/api/personalization/preferences', data: {
+      final response = await _apiClient.put('/api/personalization/preferences', data: {
         'workoutPreferences': workoutPreferences,
         'nutritionPreferences': nutritionPreferences,
         'goals': goals,
         'restrictions': restrictions,
       });
-
+      
       return response.data['success'] == true;
     } catch (e) {
       print('Update preferences failed: $e');
@@ -136,14 +133,14 @@ class PersonalizationService {
   Future<Map<String, dynamic>?> getPersonalizationStatus() async {
     try {
       final response = await _apiClient.get('/api/personalization/status');
-
+      
       if (response.data['success'] == true) {
         return response.data['data'];
       }
     } catch (e) {
       print('Get personalization status failed: $e');
     }
-
+    
     return null;
   }
 
@@ -151,7 +148,7 @@ class PersonalizationService {
   Future<bool> resetPersonalization() async {
     try {
       final response = await _apiClient.post('/api/personalization/reset');
-
+      
       return response.data['success'] == true;
     } catch (e) {
       print('Reset personalization failed: $e');
