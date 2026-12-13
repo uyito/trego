@@ -37,6 +37,22 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('heading and link are separate, named semantics nodes',
+      (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_wrap(SectionHead(
+      label: 'Friends',
+      trailingLabel: 'See all',
+      onTrailingTap: () {},
+    )));
+    expect(
+      tester.getSemantics(find.text('FRIENDS')),
+      matchesSemantics(label: 'FRIENDS', isHeader: true),
+    );
+    expect(find.bySemanticsLabel('See all, Friends'), findsOneWidget);
+    handle.dispose();
+  });
+
   testWidgets('golden: section head dark', (tester) async {
     await tester.pumpWidget(_wrap(
       const Column(children: [

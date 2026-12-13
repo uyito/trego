@@ -785,8 +785,13 @@ class _TextPromptDialogState extends State<_TextPromptDialog> {
           textCapitalization: widget.upperCase
               ? TextCapitalization.characters
               : TextCapitalization.words,
-          decoration:
-              InputDecoration(labelText: widget.label, hintText: widget.hint),
+          // "e.g." and muted text so the example doesn't read as a value
+          // already filled in.
+          decoration: InputDecoration(
+            labelText: widget.label,
+            hintText: 'e.g. ${widget.hint}',
+            hintStyle: TextStyle(color: context.tokens.inkMuted),
+          ),
           onChanged: (_) => setState(() {}),
           onSubmitted: (_) => _submit(),
         ),

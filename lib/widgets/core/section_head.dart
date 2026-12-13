@@ -17,7 +17,10 @@ class SectionHead extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
+    // Each part is its own semantics node, so a screen reader hears the
+    // heading and the link separately and neither merges into the card below.
     final title = Semantics(
+      container: true,
       header: true,
       child: Text(
         label.toUpperCase(),
@@ -44,8 +47,13 @@ class SectionHead extends StatelessWidget {
         children: [
           Expanded(child: title),
           Semantics(
+            container: true,
             button: true,
             enabled: onTrailingTap != null,
+            // "See all" alone is ambiguous when a screen has several.
+            label: '$trailingLabel, $label',
+            excludeSemantics: true,
+            onTap: onTrailingTap,
             child: InkWell(
               onTap: onTrailingTap,
               borderRadius: BorderRadius.circular(Radii.button),

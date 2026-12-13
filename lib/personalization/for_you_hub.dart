@@ -48,7 +48,7 @@ class _ForYouHubState extends State<ForYouHub> with TickerProviderStateMixin {
             feature: 'AI recommendations',
             child: EnhancedRecommendationsScreen(),
           ),
-          AchievementsScreen(),
+          AchievementsScreen(embedded: true),
           AdvancedAnalyticsDashboard(),
         ],
       ),

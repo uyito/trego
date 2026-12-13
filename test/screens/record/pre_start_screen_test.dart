@@ -5,6 +5,7 @@ import 'package:trego/screens/record/pre_start_screen.dart';
 import 'package:trego/tracker/record_state.dart';
 import 'package:trego/tracker/run_model.dart' show LatLng, Run;
 import 'package:trego/tracker/session_controller.dart';
+import 'package:trego/shared/theme/trego_tokens.dart';
 import '../../helpers/test_app.dart';
 
 /// Fake SessionController that mutates its own state directly for tests.
@@ -46,6 +47,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.startCountdownCalled, isFalse,
         reason: 'Start should be disabled while GPS is acquiring');
+    // And it must look disabled: muted text, not the enabled text color.
+    final label = tester.widget<Text>(find.text('START RUN'));
+    final tokens = Theme.of(tester.element(find.text('START RUN')))
+        .extension<TregoTokens>()!;
+    expect(label.style?.color, tokens.inkMuted);
   });
 
   testWidgets('shows GPS ready and Start invokes startCountdown', (tester) async {

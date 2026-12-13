@@ -93,7 +93,10 @@ class QuickStartSheet extends StatelessWidget {
               key: const Key('quick-start-cancel'),
               style: TextButton.styleFrom(
                 minimumSize: const Size.fromHeight(48),
-                foregroundColor: tokens.inkMuted,
+                // Full ink, not muted: muted text on the grey fill read as a
+                // disabled button.
+                foregroundColor: tokens.ink,
+                textStyle: context.typo.button,
               ),
               onPressed: () => Navigator.of(context).pop(),
               child: const Text('Cancel'),

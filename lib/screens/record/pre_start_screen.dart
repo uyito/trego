@@ -79,7 +79,7 @@ class PreStartScreen extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: tokens.brand,
                 foregroundColor: tokens.onBrand,
-                disabledBackgroundColor: tokens.surface,
+                disabledBackgroundColor: tokens.surfaceSunken,
                 disabledForegroundColor: tokens.inkMuted,
                 padding: const EdgeInsets.symmetric(vertical: Space.lg),
                 shape: RoundedRectangleBorder(
@@ -87,7 +87,14 @@ class PreStartScreen extends StatelessWidget {
                 ),
                 elevation: 0,
               ),
-              child: Text('START RUN', style: context.typo.button),
+              // The text color follows the state; typo.button carries its own
+              // color, which would hide the disabled look while GPS warms up.
+              child: Text(
+                'START RUN',
+                style: context.typo.button.copyWith(
+                  color: canStart ? tokens.onBrand : tokens.inkMuted,
+                ),
+              ),
             ),
             const SizedBox(height: Space.sm),
             Center(
