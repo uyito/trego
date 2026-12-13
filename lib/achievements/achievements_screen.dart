@@ -13,7 +13,11 @@ class AchievementsScreen extends StatefulWidget {
   /// True inside a tab of another screen that already shows the header.
   final bool embedded;
 
-  const AchievementsScreen({super.key, this.service, this.embedded = false});
+  /// The user whose achievements to show; defaults to the signed-in user.
+  /// Set by tests and the QA preview, which have no Firebase sign-in.
+  final String? userId;
+
+  const AchievementsScreen({super.key, this.service, this.embedded = false, this.userId});
 
   @override
   State<AchievementsScreen> createState() => _AchievementsScreenState();
@@ -42,7 +46,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
   void initState() {
     super.initState();
     try {
-      _userId = _authService.currentUser?.uid;
+      _userId = widget.userId ?? _authService.currentUser?.uid;
     } catch (_) {
       // Auth unavailable (e.g. Firebase not configured in this context);
       // treat as signed-out.
