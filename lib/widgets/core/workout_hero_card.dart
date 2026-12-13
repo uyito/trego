@@ -65,7 +65,7 @@ class WorkoutHeroCard extends StatelessWidget {
                 child: Center(
                   child: Text(
                     ctaLabel,
-                    style: typo.button.copyWith(color: tokens.brand),
+                    style: typo.button.copyWith(color: tokens.brandText),
                   ),
                 ),
               ),

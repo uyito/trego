@@ -5,6 +5,11 @@ import 'package:flutter/material.dart';
 @immutable
 class TregoTokens extends ThemeExtension<TregoTokens> {
   final Color brand;
+
+  /// Brand red for text and icons drawn on the canvas or a surface.
+  /// Meets WCAG AA text contrast (4.5:1) on both themes; [brand] itself is
+  /// too dark on the dark theme (about 3:1), so use it for fills only there.
+  final Color brandText;
   final Color brandContainerStart;
   final Color brandContainerEnd;
   final Color onBrand;
@@ -22,6 +27,7 @@ class TregoTokens extends ThemeExtension<TregoTokens> {
 
   const TregoTokens({
     required this.brand,
+    required this.brandText,
     required this.brandContainerStart,
     required this.brandContainerEnd,
     required this.onBrand,
@@ -40,6 +46,7 @@ class TregoTokens extends ThemeExtension<TregoTokens> {
 
   static const dark = TregoTokens(
     brand: Color(0xFFC5181E),
+    brandText: Color(0xFFFF6B6B), // 6.1:1 or better on canvas and surfaces
     brandContainerStart: Color(0xFFC5181E),
     brandContainerEnd: Color(0xFF7A0F16),
     onBrand: Color(0xFFFFFFFF),
@@ -59,6 +66,7 @@ class TregoTokens extends ThemeExtension<TregoTokens> {
 
   static const light = TregoTokens(
     brand: Color(0xFFC5181E),
+    brandText: Color(0xFFC5181E), // 5.4:1 or better on canvas and surfaces
     brandContainerStart: Color(0xFFC5181E),
     brandContainerEnd: Color(0xFFB71C1C),
     onBrand: Color(0xFFFFFFFF),
@@ -78,6 +86,7 @@ class TregoTokens extends ThemeExtension<TregoTokens> {
   @override
   TregoTokens copyWith({
     Color? brand,
+    Color? brandText,
     Color? brandContainerStart,
     Color? brandContainerEnd,
     Color? onBrand,
@@ -95,6 +104,7 @@ class TregoTokens extends ThemeExtension<TregoTokens> {
   }) {
     return TregoTokens(
       brand: brand ?? this.brand,
+      brandText: brandText ?? this.brandText,
       brandContainerStart: brandContainerStart ?? this.brandContainerStart,
       brandContainerEnd: brandContainerEnd ?? this.brandContainerEnd,
       onBrand: onBrand ?? this.onBrand,
@@ -117,6 +127,7 @@ class TregoTokens extends ThemeExtension<TregoTokens> {
     if (other is! TregoTokens) return this;
     return TregoTokens(
       brand: Color.lerp(brand, other.brand, t)!,
+      brandText: Color.lerp(brandText, other.brandText, t)!,
       brandContainerStart: Color.lerp(brandContainerStart, other.brandContainerStart, t)!,
       brandContainerEnd: Color.lerp(brandContainerEnd, other.brandContainerEnd, t)!,
       onBrand: Color.lerp(onBrand, other.onBrand, t)!,

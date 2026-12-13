@@ -96,7 +96,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> with SingleTickerPr
         ],
         bottom: TabBar(
           controller: _tabController,
-          labelColor: tokens.brand,
+          labelColor: tokens.brandText,
           unselectedLabelColor: tokens.inkMuted,
           indicatorColor: tokens.brand,
           tabs: [
@@ -308,7 +308,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> with SingleTickerPr
                     ),
                     child: Text(
                       'PUBLIC',
-                      style: context.typo.label.copyWith(color: tokens.brand),
+                      style: context.typo.label.copyWith(color: tokens.brandText),
                     ),
                   ),
                 const Spacer(),

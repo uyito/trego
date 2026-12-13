@@ -540,7 +540,7 @@ class _WeeklySummaryScreenState extends State<WeeklySummaryScreen>
                   ),
                   child: Icon(
                     icon,
-                    color: tokens.brand,
+                    color: tokens.brandText,
                     size: 24,
                   ),
                 ),

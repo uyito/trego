@@ -135,7 +135,7 @@ class _Option extends StatelessWidget {
           color: tokens.brand.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(Radii.compactCard),
         ),
-        child: Icon(icon, color: tokens.brand),
+        child: Icon(icon, color: tokens.brandText),
       ),
       title: Text(title,
           style: context.typo.titleSmall.copyWith(color: tokens.ink)),

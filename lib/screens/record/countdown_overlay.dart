@@ -59,7 +59,7 @@ class _CountdownOverlayState extends State<CountdownOverlay> {
             '$_n',
             style: context.typo.statLarge.copyWith(
               fontSize: 160,
-              color: tokens.brand,
+              color: tokens.brandText,
             ),
           ),
         ),

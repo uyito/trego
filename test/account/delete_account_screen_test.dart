@@ -195,11 +195,7 @@ void main() {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        // Light-mode red text is 4.05:1 until PR #42's darker red lands;
-        // check contrast in dark mode now and both once #42 merges.
-        if (mode == ThemeMode.dark) {
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
-        }
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
         handle.dispose();
       });
     }

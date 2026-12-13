@@ -46,10 +46,10 @@ void main() {
     expect(tapped, 0);
   });
 
-  testWidgets('md size height is 44', (tester) async {
+  testWidgets('md size height is 48 (Material minimum tap target)', (tester) async {
     await tester.pumpWidget(_wrap(TregoButton(label: 'M', onPressed: () {})));
     final size = tester.getSize(find.byType(TregoButton));
-    expect(size.height, 44);
+    expect(size.height, 48);
   });
 
   testWidgets('lg size height is 52', (tester) async {

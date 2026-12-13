@@ -282,7 +282,7 @@ class _AdvancedAnalyticsDashboardState extends State<AdvancedAnalyticsDashboard>
           // Tab Bar
           TabBar(
             controller: _tabController,
-            labelColor: tokens.brand,
+            labelColor: tokens.brandText,
             unselectedLabelColor: tokens.inkMuted,
             indicatorColor: tokens.brand,
             tabs: const [

@@ -73,7 +73,7 @@ class SectionHead extends StatelessWidget {
                       ),
                       ExcludeSemantics(
                         child: Icon(Icons.chevron_right,
-                            size: 20, color: tokens.brand),
+                            size: 20, color: tokens.brandText),
                       ),
                     ],
                   ),

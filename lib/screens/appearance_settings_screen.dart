@@ -75,7 +75,7 @@ class _Row extends StatelessWidget {
                 ],
               ),
             ),
-            if (selected) Icon(Icons.check_circle, color: tokens.brand),
+            if (selected) Icon(Icons.check_circle, color: tokens.brandText),
           ],
         ),
       ),

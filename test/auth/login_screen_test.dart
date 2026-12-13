@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trego/auth/forgot_password_screen.dart';
 import 'package:trego/auth/login_screen.dart';
+import 'package:trego/auth/register_screen.dart';
 
 import '../helpers/test_app.dart';
 
@@ -76,5 +77,74 @@ void main() {
     for (final e in captured) {
       expect(e.toString().contains('No Firebase App'), isTrue, reason: '$e');
     }
+  });
+
+  /// Runs [body] while swallowing the expected "No Firebase App" errors.
+  Future<void> withoutFirebase(Future<void> Function() body) async {
+    final captured = <Object>[];
+    final previousOnError = FlutterError.onError;
+    FlutterError.onError = (details) => captured.add(details.exception);
+    try {
+      await body();
+    } finally {
+      FlutterError.onError = previousOnError;
+    }
+    for (final e in captured) {
+      expect(e.toString().contains('No Firebase App'), isTrue, reason: '$e');
+    }
+  }
+
+  testWidgets('password eye buttons have spoken labels that follow the state', (tester) async {
+    await withoutFirebase(() async {
+      await tester.pumpWidget(testApp(const LoginScreen()));
+      await tester.pump();
+      expect(find.byTooltip('Show password'), findsOneWidget);
+      await tester.tap(find.byTooltip('Show password'));
+      await tester.pump();
+      expect(find.byTooltip('Hide password'), findsOneWidget);
+
+      await tester.pumpWidget(testApp(const RegisterScreen()));
+      await tester.pump();
+      expect(find.byTooltip('Show password'), findsOneWidget);
+      expect(find.byTooltip('Show confirmed password'), findsOneWidget);
+    });
+  });
+
+  testWidgets('pushed sign in has Back; switching to sign up and back keeps one auth screen', (tester) async {
+    await withoutFirebase(() async {
+      // The root screen shows no Back.
+      await tester.pumpWidget(testApp(const LoginScreen()));
+      await tester.pump();
+      expect(find.byType(BackButton), findsNothing);
+
+      await tester.pumpWidget(testApp(Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const LoginScreen())),
+            child: const Text('Welcome'),
+          ),
+        ),
+      )));
+      await tester.tap(find.text('Welcome'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BackButton), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Sign Up'));
+      await tester.tap(find.text('Sign Up'));
+      await tester.pumpAndSettle();
+      expect(find.byType(RegisterScreen), findsOneWidget);
+      expect(find.byType(LoginScreen), findsNothing);
+      await tester.ensureVisible(find.text('Sign In').last);
+      await tester.tap(find.text('Sign In').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(find.byType(RegisterScreen), findsNothing);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.text('Welcome'), findsOneWidget);
+      expect(find.byType(LoginScreen), findsNothing);
+    });
   });
 }
