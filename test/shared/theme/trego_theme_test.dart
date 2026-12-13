@@ -58,4 +58,25 @@ void main() {
     expect(theme.scaffoldBackgroundColor, const Color(0xFFFAFAFA));
     expect(theme.brightness, Brightness.light);
   });
+
+  testWidgets('text, outlined and elevated buttons use the readable red', (tester) async {
+    for (final theme in [TregoTheme.dark(), TregoTheme.light()]) {
+      await tester.pumpWidget(MaterialApp(
+        theme: theme,
+        home: Scaffold(
+          body: Column(children: [
+            TextButton(onPressed: () {}, child: const Text('t')),
+            OutlinedButton(onPressed: () {}, child: const Text('o')),
+            ElevatedButton(onPressed: () {}, child: const Text('e')),
+          ]),
+        ),
+      ));
+      await tester.pumpAndSettle(); // let the theme change finish animating
+      final want = theme.extension<TregoTokens>()!.brandText;
+      for (final label in ['t', 'o', 'e']) {
+        final style = DefaultTextStyle.of(tester.element(find.text(label))).style;
+        expect(style.color, want, reason: '$label in ${theme.brightness}');
+      }
+    }
+  });
 }
