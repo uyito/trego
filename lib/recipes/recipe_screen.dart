@@ -26,6 +26,9 @@ class _RecipeScreenState extends State<RecipeScreen> {
   // The recipe the detail view shows: the card that was tapped, or the
   // latest generated one.
   Map<String, dynamic>? _detailRecipe;
+  // Goes up each time the user leaves the detail view, so a recipe that
+  // arrives after they left doesn't pull them back into it.
+  int _leftDetail = 0;
   // Lazily constructed: these touch Firebase/network on first access, which
   // must not happen synchronously during State construction (it would crash
   // build() before a frame is ever produced, including in test hosts where
@@ -133,6 +136,7 @@ class _RecipeScreenState extends State<RecipeScreen> {
   /// Asks for a recipe and opens it. [idea] is the search text or the dish
   /// on a card; it goes to the server the same way the search box always did.
   Future<void> _generate({String? idea}) async {
+    final leftDetailAtStart = _leftDetail;
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -146,8 +150,10 @@ class _RecipeScreenState extends State<RecipeScreen> {
       if (!mounted) return;
       setState(() {
         _aiRecipe = aiRecipe;
-        _detailRecipe = aiRecipe;
-        _showDetail = true;
+        if (_leftDetail == leftDetailAtStart) {
+          _detailRecipe = aiRecipe;
+          _showDetail = true;
+        }
         _isLoading = false;
       });
     } catch (e) {
@@ -539,7 +545,10 @@ class _RecipeScreenState extends State<RecipeScreen> {
                     child: IconButton(
                       tooltip: 'Back to recipes',
                       icon: Icon(Icons.arrow_back, color: tokens.brand),
-                      onPressed: () => setState(() => _showDetail = false),
+                      onPressed: () => setState(() {
+                        _showDetail = false;
+                        _leftDetail++;
+                      }),
                     ),
                   ),
                 ),
