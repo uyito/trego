@@ -221,7 +221,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.scrollUntilVisible(submit(), 200);
+      await tester.scrollUntilVisible(submit(), 200,
+          scrollable: find.byType(Scrollable).first);
       expect(submit(), findsOneWidget);
     });
   });
