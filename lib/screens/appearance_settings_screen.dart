@@ -49,7 +49,14 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    return InkWell(
+    // The check mark alone tells a screen reader nothing, so the row says
+    // which choice is on.
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      child: InkWell(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.lg),
@@ -71,6 +78,7 @@ class _Row extends StatelessWidget {
             if (selected) Icon(Icons.check_circle, color: tokens.brand),
           ],
         ),
+      ),
       ),
     );
   }
