@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'auth/auth_service.dart';
 import 'auth/login_screen.dart';
 import 'auth/register_screen.dart';
 import 'auth/welcome_screen.dart';
@@ -148,7 +147,8 @@ class _TregoAppState extends State<TregoApp> {
 
   Widget _buildHome(BuildContext context, AppStateProvider appState) {
     if (!appState.isAuthenticated) return _buildAuthScreen(context);
-    return _MainShell();
+    final uid = appState.user?['uid'] as String? ?? '';
+    return _MainShell(key: ValueKey(uid), uid: uid);
   }
 
   Widget _buildAuthScreen(BuildContext context) {
@@ -163,6 +163,12 @@ class _TregoAppState extends State<TregoApp> {
 }
 
 class _MainShell extends StatefulWidget {
+  const _MainShell({super.key, required this.uid});
+
+  /// The signed-in user. The shell is keyed by it, so another account
+  /// signing in builds a fresh shell for that user.
+  final String uid;
+
   @override
   State<_MainShell> createState() => _MainShellState();
 }
@@ -172,19 +178,18 @@ class _MainShellState extends State<_MainShell> {
   void initState() {
     super.initState();
     // Listen for the signed-in user's achievements, social notifications and
-    // challenges. The shell only exists while someone is signed in.
-    final uid = AuthService().currentUser?.uid;
-    if (uid != null) {
-      RealtimeNotificationManager.instance.initialize(uid).catchError((Object e) {
-        debugPrint('Realtime notifications failed to start: $e');
-      });
-    }
+    // challenges.
+    if (widget.uid.isEmpty) return;
+    RealtimeNotificationManager.instance.initialize(widget.uid).catchError((Object e) {
+      debugPrint('Realtime notifications failed to start: $e');
+    });
   }
 
   @override
   void dispose() {
-    // Signed out: stop listening to that user's data.
-    RealtimeNotificationManager.instance.dispose();
+    // Signed out (or another account): stop listening to this user's data,
+    // unless a newer session already took over.
+    RealtimeNotificationManager.instance.releaseFor(widget.uid);
     super.dispose();
   }
 

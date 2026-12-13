@@ -452,7 +452,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                   Container(
                     margin: const EdgeInsets.only(top: Space.sm),
                     child: LinearProgressIndicator(
-                      value: (achievement.currentValue! / achievement.requirement).clamp(0.0, 1.0),
+                      value: achievement.progressFraction,
                       backgroundColor: tokens.border,
                       valueColor: AlwaysStoppedAnimation<Color>(tokens.brand),
                       minHeight: 4,
@@ -580,7 +580,11 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                           borderRadius: BorderRadius.circular(Radii.screenWrapper),
                         ),
                         child: Text(
-                          '${achievement.currentValue ?? 0} / ${achievement.requirement} ${achievement.unit}',
+                          achievement.id == 'speed_demon'
+                              ? ((achievement.currentValue ?? 0) > 0
+                                  ? 'Best 5K: ${achievement.currentValue} min (goal under ${achievement.requirement})'
+                                  : 'No 5K yet (goal under ${achievement.requirement} min)')
+                              : '${achievement.currentValue ?? 0} / ${achievement.requirement} ${achievement.unit}',
                           style: context.typo.body.copyWith(
                             color: tokens.brandText,
                             fontWeight: FontWeight.w600,
@@ -590,7 +594,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                       const SizedBox(height: Space.lg),
                       if (achievement.progress != null)
                         LinearProgressIndicator(
-                          value: (achievement.currentValue ?? 0) / achievement.requirement,
+                          value: achievement.progressFraction,
                           backgroundColor: tokens.border,
                           valueColor: AlwaysStoppedAnimation<Color>(tokens.brand),
                           minHeight: 8,

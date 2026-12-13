@@ -28,24 +28,37 @@ class RealtimeNotificationManager {
     return _instance!;
   }
 
+  /// Bumped by every initialize and dispose, so a start that was still
+  /// waiting when the user signed out (or another start began) never
+  /// installs listeners for a stale user.
+  int _generation = 0;
+  bool _initializing = false;
+
   Future<void> initialize(String userId) async {
-    if (_isInitialized && _userId == userId) return;
-    // A different account signed in: drop the previous user's listeners and
-    // timers before listening for this one.
-    if (_isInitialized || _listeners.isNotEmpty) dispose();
+    if (_userId == userId && (_isInitialized || _initializing)) return;
+    // Drop any previous user's listeners and timers first.
+    dispose();
+    final generation = _generation;
 
     _userId = userId;
+    _initializing = true;
     _notificationService = NotificationService.instance;
     _alertService = AlertService.instance;
     _syncService = SyncService.instance;
     _firestore = FirebaseFirestore.instance;
 
-    await _notificationService.initialize();
-    await _syncService.initialize();
+    try {
+      await _notificationService.initialize();
+      await _syncService.initialize();
+    } finally {
+      if (generation == _generation) _initializing = false;
+    }
+    if (generation != _generation) return; // signed out or restarted meanwhile
 
     await _setupRealtimeListeners();
+    if (generation != _generation) return;
     _startPeriodicChecks();
-    
+
     _isInitialized = true;
 
     // Award anything already earned (runs, workouts, logs saved before this
@@ -437,7 +450,16 @@ class RealtimeNotificationManager {
   }
 
   // Clean up resources
+  /// Stops listening only if [userId] is still the user being listened for,
+  /// so a screen that belonged to an earlier session can't stop a newer one.
+  void releaseFor(String userId) {
+    if (_userId == userId) dispose();
+  }
+
   void dispose() {
+    _generation++;
+    _initializing = false;
+    _userId = null;
     for (final subscription in _listeners.values) {
       subscription.cancel();
     }

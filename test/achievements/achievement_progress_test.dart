@@ -50,6 +50,9 @@ void main() {
       expect(fast.currentValue, 25); // 24.5 min rounds up for display
       expect(fast.progress, '100%');
 
+      // Exactly 25:00 is not under 25 minutes.
+      expect(measure(_a('speed_demon'), _stats(runs: const [RunStat(5.0, 1500)])).met, isFalse);
+
       // 5 km in 30:00: not yet, 25/30 = 83%.
       final slow = measure(_a('speed_demon'), _stats(runs: const [RunStat(5.0, 1800)]));
       expect(slow.met, isFalse);
@@ -67,6 +70,56 @@ void main() {
       expect(none.currentValue, 0);
       expect(none.progress, '0%');
     });
+  });
+
+  group('workoutStreakFrom', () {
+    test('several workouts on one day count as one day', () {
+      final t = _today;
+      expect(workoutStreakFrom([t, t, t.subtract(const Duration(hours: 2))], t), 1);
+    });
+
+    test('consecutive days ending today or yesterday', () {
+      final days = [for (var i = 0; i < 3; i++) daysBefore(_today, i).add(const Duration(hours: 9))];
+      expect(workoutStreakFrom(days, _today), 3);
+      final fromYesterday = [for (var i = 1; i < 4; i++) daysBefore(_today, i)];
+      expect(workoutStreakFrom(fromYesterday, _today), 3);
+    });
+
+    test('a missed day ends the streak; nothing recent is 0', () {
+      expect(workoutStreakFrom([_today, daysBefore(_today, 2)], _today), 1);
+      expect(workoutStreakFrom([daysBefore(_today, 5)], _today), 0);
+      expect(workoutStreakFrom(const [], _today), 0);
+    });
+  });
+
+  group('runStatFromMap', () {
+    test('reads distance and durationSeconds', () {
+      final r = runStatFromMap({'distance': 5.2, 'durationSeconds': 1453})!;
+      expect(r.km, 5.2);
+      expect(r.seconds, 1453);
+    });
+
+    test('Apple Watch step totals are not runs', () {
+      expect(runStatFromMap({'distance': 12.0, 'durationSeconds': 40000, 'isSyncedFromWatch': true}),
+          isNull);
+    });
+
+    test('bad values count as zero', () {
+      final r = runStatFromMap({'distance': double.nan, 'durationSeconds': -3, 'duration': 99})!;
+      expect(r.km, 0.0);
+      expect(r.seconds, 0);
+    });
+  });
+
+  test('daysBefore steps calendar days across month ends', () {
+    expect(daysBefore(DateTime(2027, 3, 1, 0, 30), 1), DateTime(2027, 2, 28));
+    expect(dateKey(daysBefore(DateTime(2027, 1, 1), 1)), '2026-12-31');
+  });
+
+  test('progressFraction reads the percent, not currentValue', () {
+    final speed = _a('speed_demon').copyWith(progress: '83%', currentValue: 30);
+    expect(speed.progressFraction, closeTo(0.83, 1e-9));
+    expect(_a('first_run').progressFraction, 0);
   });
 
   test('workout streaks and counts', () {

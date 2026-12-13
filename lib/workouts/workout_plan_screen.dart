@@ -225,7 +225,11 @@ class _WorkoutPlanScreenState extends State<WorkoutPlanScreen>
           .doc(_userId)
           .collection('workoutPlan')
           .doc(workoutId)
-          .update({'completed': completed});
+          .update({
+        'completed': completed,
+        // Achievements count workout streaks by the day of completion.
+        'completedAt': completed ? FieldValue.serverTimestamp() : null,
+      });
 
       // Update local state
       setState(() {

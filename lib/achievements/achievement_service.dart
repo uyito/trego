@@ -10,8 +10,12 @@ class AchievementService {
   FirebaseFirestore get _firestore => _firestoreOverride ?? FirebaseFirestore.instance;
 
   /// Users with a check in flight, so overlapping triggers (a run save right
-  /// after app start, say) don't award the same achievement twice.
+  /// after app start, say) don't run two checks at once.
   static final Set<String> _checking = {};
+
+  /// Users who triggered again while their check was running; the running
+  /// check goes round once more so the newest save is counted.
+  static final Set<String> _rerun = {};
 
   /// Fire-and-forget check after the user saves a run, logs a day or
   /// completes a workout. Never throws.
@@ -54,92 +58,119 @@ class AchievementService {
     };
   }
 
-  /// Reads everything the predefined achievements need, once.
-  Future<AchievementStats> loadStats(String userId) async {
+  /// Achievements measured from runs; their stats need the run history.
+  static const runAchievementIds = {
+    'first_run', '5k_runner', '10k_runner', 'marathon_ready', 'speed_demon',
+  };
+
+  /// Reads everything the predefined achievements need, once. Each source is
+  /// read on its own, so one failing read only leaves its badges at zero.
+  /// Pass [includeRuns] false to skip the run history (all run badges earned).
+  Future<AchievementStats> loadStats(String userId, {bool includeRuns = true}) async {
     final user = _firestore.collection('users').doc(userId);
     final today = DateTime.now();
-    final windowStart = today.subtract(const Duration(days: dailyLogWindowDays));
 
-    final results = await Future.wait([
-      user.collection('runs').get(),
-      user.collection('streak').doc('workout').get(),
-      user.collection('streak').doc('workoutStreak').get(),
-      user.collection('workoutPlan').where('completed', isEqualTo: true).get(),
-      user
-          .collection('logs')
-          .where(FieldPath.documentId, isGreaterThanOrEqualTo: dateKey(windowStart))
-          .where(FieldPath.documentId, isLessThanOrEqualTo: dateKey(today))
-          .get(),
-    ]);
+    Future<T?> read<T>(String what, Future<T> Function() f) async {
+      try {
+        return await f();
+      } catch (e) {
+        debugPrint('Achievement stats: reading $what failed: $e');
+        return null;
+      }
+    }
 
-    final runs = (results[0] as QuerySnapshot<Map<String, dynamic>>).docs.map((d) {
-      final data = d.data();
-      final km = data['distance'];
-      final secs = data['durationSeconds'];
-      return RunStat(
-        km is num && km.isFinite && km > 0 ? km.toDouble() : 0.0,
-        secs is num && secs.isFinite && secs > 0 ? secs.toInt() : 0,
-      );
-    }).toList();
+    final runsSnap = includeRuns ? read('runs', () => user.collection('runs').get()) : null;
+    final workoutsSnap = read('workouts',
+        () => user.collection('workoutPlan').where('completed', isEqualTo: true).get());
+    final logsSnap = read(
+        'logs',
+        () => user
+            .collection('logs')
+            .where(FieldPath.documentId,
+                isGreaterThanOrEqualTo: dateKey(daysBefore(today, dailyLogWindowDays)))
+            .where(FieldPath.documentId, isLessThanOrEqualTo: dateKey(today))
+            .get());
 
-    int count(Object? v) => v is num && v.isFinite ? v.toInt() : 0;
-    // The workout plan screen keeps streak/workout {count}; WorkoutService keeps
-    // streak/workoutStreak {streak}. Use whichever is higher.
-    final streakA = count((results[1] as DocumentSnapshot<Map<String, dynamic>>).data()?['count']);
-    final streakB = count((results[2] as DocumentSnapshot<Map<String, dynamic>>).data()?['streak']);
+    final runDocs = (await runsSnap)?.docs ?? const [];
+    final workoutDocs = (await workoutsSnap)?.docs ?? const [];
+    final logDocs = (await logsSnap)?.docs ?? const [];
 
-    final completed = (results[3] as QuerySnapshot<Map<String, dynamic>>).docs.length;
-    final logs = {
-      for (final d in (results[4] as QuerySnapshot<Map<String, dynamic>>).docs) d.id: d.data(),
-    };
+    final completions = <DateTime>[
+      for (final d in workoutDocs)
+        if (d.data()['completedAt'] is Timestamp)
+          (d.data()['completedAt'] as Timestamp).toDate(),
+    ];
 
     return AchievementStats(
-      runs: runs,
-      workoutStreakDays: streakA > streakB ? streakA : streakB,
-      completedWorkouts: completed,
-      dailyLogs: logs,
+      runs: [
+        for (final d in runDocs)
+          if (runStatFromMap(d.data()) case final RunStat r) r,
+      ],
+      workoutStreakDays: workoutStreakFrom(completions, today),
+      completedWorkouts: workoutDocs.length,
+      dailyLogs: {for (final d in logDocs) d.id: d.data()},
       today: today,
     );
   }
 
-  /// Writes an earned achievement. `isNew: true` makes the in-app alert and
-  /// notification fire (RealtimeNotificationManager listens for it).
-  Future<void> awardAchievement(String userId, Achievement achievement) async {
-    await _firestore
+  /// Writes an earned achievement unless it is already there. `isNew: true`
+  /// makes the in-app alert and notification fire (RealtimeNotificationManager
+  /// listens for it). Returns false if it was already earned.
+  Future<bool> awardAchievement(String userId, Achievement achievement) async {
+    final ref = _firestore
         .collection('users')
         .doc(userId)
         .collection('achievements')
-        .doc(achievement.id)
-        .set({
-      ...achievement.toMap(),
-      'earnedAt': DateTime.now().toIso8601String(),
-      'isEarned': true,
-      'isNew': true,
-      'badgeIcon': achievement.icon,
-      'progress': '100%',
+        .doc(achievement.id);
+    return _firestore.runTransaction<bool>((tx) async {
+      final existing = await tx.get(ref);
+      if (existing.exists) return false;
+      tx.set(ref, {
+        ...achievement.toMap(),
+        'earnedAt': DateTime.now().toIso8601String(),
+        'isEarned': true,
+        'isNew': true,
+        'badgeIcon': achievement.icon,
+        'progress': '100%',
+      });
+      return true;
     });
   }
 
   /// Awards every predefined achievement the user now meets and hasn't
   /// earned yet. Returns the newly awarded ones.
   Future<List<Achievement>> checkAndAwardAchievements(String userId) async {
-    if (!_checking.add(userId)) return const [];
+    if (!_checking.add(userId)) {
+      _rerun.add(userId);
+      return const [];
+    }
+    final awarded = <Achievement>[];
     try {
-      final earned = await _loadEarned(userId);
-      final stats = await loadStats(userId);
-      final awarded = <Achievement>[];
-      for (final a in predefinedAchievements) {
-        if (earned.containsKey(a.id)) continue;
-        final m = measure(a, stats);
-        if (!m.met) continue;
-        final toAward = a.copyWith(currentValue: m.currentValue);
-        await awardAchievement(userId, toAward);
-        awarded.add(toAward);
-      }
+      do {
+        _rerun.remove(userId);
+        awarded.addAll(await _checkOnce(userId));
+      } while (_rerun.contains(userId));
       return awarded;
     } finally {
       _checking.remove(userId);
+      _rerun.remove(userId);
     }
+  }
+
+  Future<List<Achievement>> _checkOnce(String userId) async {
+    final earned = await _loadEarned(userId);
+    final pending = predefinedAchievements.where((a) => !earned.containsKey(a.id)).toList();
+    if (pending.isEmpty) return const [];
+    final stats = await loadStats(userId,
+        includeRuns: pending.any((a) => runAchievementIds.contains(a.id)));
+    final awarded = <Achievement>[];
+    for (final a in pending) {
+      final m = measure(a, stats);
+      if (!m.met) continue;
+      final toAward = a.copyWith(currentValue: m.currentValue);
+      if (await awardAchievement(userId, toAward)) awarded.add(toAward);
+    }
+    return awarded;
   }
 
   // Get achievements by category

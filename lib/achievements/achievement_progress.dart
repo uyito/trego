@@ -7,6 +7,36 @@ class RunStat {
   const RunStat(this.km, this.seconds);
 }
 
+/// Maps a users/{uid}/runs document (written by Run.toMap) to a RunStat.
+/// Apple Watch step-sync entries (isSyncedFromWatch) are daily step totals,
+/// not runs, so they don't count.
+RunStat? runStatFromMap(Map<String, dynamic> data) {
+  if (data['isSyncedFromWatch'] == true) return null;
+  final km = data['distance'];
+  final secs = data['durationSeconds'];
+  return RunStat(
+    km is num && km.isFinite && km > 0 ? km.toDouble() : 0.0,
+    secs is num && secs.isFinite && secs > 0 ? secs.toInt() : 0,
+  );
+}
+
+/// Midnight [days] calendar days before [t] (safe across daylight-saving changes).
+DateTime daysBefore(DateTime t, int days) => DateTime(t.year, t.month, t.day - days);
+
+/// Days in a row with at least one completed workout, ending today, or
+/// yesterday if nothing is completed yet today. Several workouts on one day
+/// count as one day.
+int workoutStreakFrom(Iterable<DateTime> completions, DateTime today) {
+  final days = {for (final c in completions) dateKey(c)};
+  var i = days.contains(dateKey(today)) ? 0 : 1;
+  var count = 0;
+  while (days.contains(dateKey(daysBefore(today, i)))) {
+    count++;
+    i++;
+  }
+  return count;
+}
+
 /// Everything the predefined achievements are measured against, read once.
 class AchievementStats {
   final List<RunStat> runs;
@@ -75,12 +105,11 @@ double? best5kSeconds(List<RunStat> runs) {
 int waterStreakDays(AchievementStats s) {
   bool hit(DateTime d) =>
       _asInt(s.dailyLogs[dateKey(d)]?['water']) >= waterCupsPerDay;
-  var day = s.today;
-  if (!hit(day)) day = day.subtract(const Duration(days: 1));
+  var i = hit(s.today) ? 0 : 1;
   var count = 0;
-  while (count < dailyLogWindowDays && hit(day)) {
+  while (count < dailyLogWindowDays && hit(daysBefore(s.today, i))) {
     count++;
-    day = day.subtract(const Duration(days: 1));
+    i++;
   }
   return count;
 }
@@ -89,7 +118,7 @@ int waterStreakDays(AchievementStats s) {
 int calorieDays(AchievementStats s) {
   var count = 0;
   for (var i = 0; i < dailyLogWindowDays; i++) {
-    final d = s.today.subtract(Duration(days: i));
+    final d = daysBefore(s.today, i);
     if (_asInt(s.dailyLogs[dateKey(d)]?['calories']) > 0) count++;
   }
   return count;
@@ -112,11 +141,11 @@ AchievementMeasure measure(Achievement a, AchievementStats s) {
       return AchievementMeasure(
           maxKm.floor(), _pct(maxKm, req), req > 0 && maxKm >= req);
     case 'speed_demon':
-      // Lower is better: a 5K at or under [req] minutes.
+      // Lower is better: a 5K in under [req] minutes.
       final best = best5kSeconds(s.runs);
       if (best == null) return const AchievementMeasure(0, 0, false);
       final limit = req * 60.0;
-      final met = req > 0 && best <= limit;
+      final met = req > 0 && best < limit;
       final minutes = (best / 60).ceil();
       return AchievementMeasure(
           minutes, met ? 100 : _pct(limit, best), met);

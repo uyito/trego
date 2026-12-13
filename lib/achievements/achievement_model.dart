@@ -25,6 +25,16 @@ class Achievement {
     this.currentValue,
   });
 
+  /// Progress as 0 to 1, from the "NN%" [progress] text (0 when unknown).
+  /// Use this for bars: [currentValue] isn't always "higher is closer"
+  /// (speed_demon holds the best 5K time in minutes).
+  double get progressFraction {
+    final p = progress;
+    if (p == null) return 0;
+    final n = double.tryParse(p.replaceAll('%', '').trim());
+    return n == null ? 0 : (n / 100).clamp(0.0, 1.0);
+  }
+
   factory Achievement.fromMap(Map<String, dynamic> map) {
     return Achievement(
       id: map['id'] ?? '',
