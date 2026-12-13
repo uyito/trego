@@ -98,7 +98,7 @@ main:focus { outline: none; }
 .hero-phones .phone, .clubs-visual .phone { flex: 0 1 260px; min-width: 0; }
 .hero-phones .phone:nth-child(2) { transform: translateY(2.5rem); }
 @media (max-width: 900px) {
-  .hero .container { grid-template-columns: 1fr; }
+  .hero .container { grid-template-columns: minmax(0, 1fr); }
   .hero-phones .phone { max-width: 44%; }
 }
 
@@ -143,7 +143,7 @@ main:focus { outline: none; }
 .audience li { border: 1px solid var(--border); border-radius: 999px; padding: .3rem .85rem; font-size: .9rem; color: var(--ink-muted); }
 .clubs-visual { display: flex; justify-content: center; gap: 1.25rem; }
 @media (max-width: 900px) {
-  .clubs { grid-template-columns: 1fr; }
+  .clubs { grid-template-columns: minmax(0, 1fr); }
   .clubs-visual .phone { max-width: 44%; }
 }
 
@@ -153,6 +153,7 @@ main:focus { outline: none; }
 .plan--featured { border: 2px solid var(--brand); }
 .plan h3 { margin-bottom: .25rem; }
 .plan-for { color: var(--ink-muted); font-size: .95rem; margin-bottom: 1rem; }
+@media (min-width: 901px) { .plan-for { min-height: 3.2em; } }
 .price { font-size: 2.6rem; font-weight: 900; line-height: 1; margin-bottom: 1.25rem; }
 .price small { font-size: 1rem; font-weight: 400; color: var(--ink-muted); }
 .plan ul { list-style: none; padding: 0; margin: 0 0 1.75rem; display: grid; gap: .6rem; flex: 1; }
