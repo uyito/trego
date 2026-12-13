@@ -83,17 +83,22 @@ void main() {
     expect(find.text('Coach is thinking…'), findsOneWidget);
     expect(tester.widget<TextField>(field()).controller!.text, isEmpty);
 
-    // A second tap while waiting sends nothing more.
+    // While waiting, a spinner stands where Send was, and Enter sends
+    // nothing more.
+    expect(sendButton(), findsNothing);
+    expect(find.byKey(const ValueKey('coach-sending')), findsOneWidget);
     await tester.enterText(field(), 'again');
     await tester.pump();
-    await tester.tap(sendButton());
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(coach.asked, ['How many rest days?']);
+    expect(tester.widget<TextField>(field()).controller!.text, 'again');
 
     coach.hold!.complete();
     await tester.pumpAndSettle();
     expect(find.text('Coach is thinking…'), findsNothing);
     expect(find.text('Coach says hi'), findsOneWidget);
+    expect(sendButton(), findsOneWidget, reason: 'Send is back');
     expect(find.byType(SelectableText), findsOneWidget,
         reason: 'answers can be copied');
   });

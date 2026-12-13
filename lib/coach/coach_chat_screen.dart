@@ -120,10 +120,8 @@ class _CoachChatState extends State<CoachChat> {
   }
 
   Future<void> _ask(String text) async {
-    // Keep typing in the box. Send and Try again turn off while the coach
-    // thinks, and a button that loses its focus that way can leave the box
-    // looking focused without taking keys (seen on the web build), so the
-    // box takes focus back before either button turns off.
+    // Keep typing in the box: whatever was pressed to send, the box has
+    // focus again while the coach thinks.
     _focusNode.requestFocus();
     setState(() {
       _messages.add(_Message(_Role.you, text));
@@ -315,19 +313,38 @@ class _CoachChatState extends State<CoachChat> {
                   ),
                 ),
                 const SizedBox(width: Space.sm),
-                IconButton.filled(
-                  tooltip: 'Send',
-                  constraints:
-                      const BoxConstraints.tightFor(width: 48, height: 48),
-                  style: IconButton.styleFrom(
-                    backgroundColor: tokens.brand,
-                    foregroundColor: tokens.onBrand,
-                    disabledBackgroundColor: tokens.surfaceSunken,
-                    disabledForegroundColor: tokens.inkMuted,
+                // While the coach thinks, a spinner takes Send's place
+                // instead of a turned-off Send. On the web, turning off a
+                // button that holds focus left the box looking focused but
+                // taking no keys; a button that goes away hands focus back
+                // cleanly. "Coach is thinking…" is announced in the chat.
+                if (_sending)
+                  const SizedBox.square(
+                    key: ValueKey('coach-sending'),
+                    dimension: 48,
+                    child: Center(
+                      child: ExcludeSemantics(
+                        child: SizedBox.square(
+                          dimension: 24,
+                          child: CircularProgressIndicator(strokeWidth: 2.5),
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  IconButton.filled(
+                    tooltip: 'Send',
+                    constraints:
+                        const BoxConstraints.tightFor(width: 48, height: 48),
+                    style: IconButton.styleFrom(
+                      backgroundColor: tokens.brand,
+                      foregroundColor: tokens.onBrand,
+                      disabledBackgroundColor: tokens.surfaceSunken,
+                      disabledForegroundColor: tokens.inkMuted,
+                    ),
+                    onPressed: _canSend ? _send : null,
+                    icon: const Icon(Icons.send),
                   ),
-                  onPressed: _canSend ? _send : null,
-                  icon: const Icon(Icons.send),
-                ),
               ],
             ),
             // Counter only near the limit, so it isn't noise.
