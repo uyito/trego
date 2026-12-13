@@ -18,30 +18,49 @@ class SectionHead extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.sm),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label.toUpperCase(),
-              style: context.typo.label.copyWith(color: tokens.inkMuted),
+      padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.md, 0),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label.toUpperCase(),
+                style: context.typo.label.copyWith(color: tokens.inkMuted),
+              ),
             ),
-          ),
-          if (trailingLabel != null)
-            InkWell(
-              onTap: onTrailingTap,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-                child: Text(
-                  trailingLabel!,
-                  style: context.typo.label.copyWith(
-                    color: tokens.brand,
-                    letterSpacing: 0,
+            if (trailingLabel != null)
+              // 48dp tall tap area (Material minimum). A chevron icon instead
+              // of an arrow character, which some fonts render as a box.
+              InkWell(
+                onTap: onTrailingTap,
+                borderRadius: BorderRadius.circular(Radii.button),
+                child: ConstrainedBox(
+                  constraints:
+                      const BoxConstraints(minHeight: 48, minWidth: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: Space.sm),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          trailingLabel!,
+                          style: context.typo.label.copyWith(
+                            color: tokens.brand,
+                            letterSpacing: 0,
+                          ),
+                        ),
+                        ExcludeSemantics(
+                          child: Icon(Icons.chevron_right,
+                              size: 18, color: tokens.brand),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

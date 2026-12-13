@@ -45,7 +45,7 @@ class NutritionHub extends StatelessWidget {
                     tabs: const [
                       Tab(text: 'Recipes'),
                       Tab(text: 'Pantry'),
-                      Tab(text: 'TDEE'),
+                      Tab(text: 'Calories'),
                     ],
                   ),
                 ],

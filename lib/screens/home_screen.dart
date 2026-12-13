@@ -94,7 +94,7 @@ class HomeScreen extends StatelessWidget {
             const _MetricsSection(),
             SectionHead(
               label: 'Achievements',
-              trailingLabel: 'See all →',
+              trailingLabel: 'See all',
               onTrailingTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const AchievementsScreen()),
               ),
@@ -102,7 +102,7 @@ class HomeScreen extends StatelessWidget {
             const HomeAchievementsPreview(),
             SectionHead(
               label: 'Friends',
-              trailingLabel: 'See all →',
+              trailingLabel: 'See all',
               onTrailingTap: () => onSwitchTab?.call(TregoTab.feed),
             ),
             if (friends.isEmpty)
@@ -178,7 +178,7 @@ class _MetricsSection extends StatelessWidget {
       children: [
         SectionHead(
           label: 'This Week',
-          trailingLabel: 'See all →',
+          trailingLabel: 'See all',
           onTrailingTap: () => Navigator.of(context).push(
             MaterialPageRoute(builder: (_) => const ProgressScreen()),
           ),

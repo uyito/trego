@@ -183,7 +183,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Recipes'), findsWidgets);
       expect(find.text('Pantry'), findsWidgets);
-      expect(find.text('TDEE'), findsWidgets);
+      expect(find.text('Calories'), findsWidgets);
     });
   });
 

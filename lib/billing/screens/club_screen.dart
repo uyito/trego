@@ -182,7 +182,7 @@ class _ClubScreenState extends State<ClubScreen> {
                             Text('Join code', style: context.typo.titleSmall)),
                     const SizedBox(height: Space.xs),
                     Text(
-                        'Share this code so members can join from Plans → Join with a code.',
+                        'Share this code so members can join: Plans, then Join with a code.',
                         style: context.typo.bodySmall
                             .copyWith(color: tokens.inkMuted)),
                     const SizedBox(height: Space.sm),
