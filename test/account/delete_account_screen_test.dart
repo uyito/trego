@@ -67,6 +67,14 @@ void main() {
       expect((await run(403)).outcome, AccountDeletionOutcome.signInAgain);
     });
 
+    test('a non-string message does not throw', () async {
+      final r = await run(409, {
+        'error': {'message': 42}
+      });
+      expect(r.outcome, AccountDeletionOutcome.blocked);
+      expect(r.message, isNull);
+    });
+
     test('500 and network errors fail', () async {
       expect((await run(500)).outcome, AccountDeletionOutcome.failed);
       expect((await run(null)).outcome, AccountDeletionOutcome.failed);
@@ -85,6 +93,7 @@ void main() {
           api: AccountApi(transport: t.call),
           onDeleted: (_) async => log?.add('signed out'),
           onOpenBilling: (_) => log?.add('billing'),
+          onSignOut: (_) => log?.add('sign out tapped'),
         ),
         mode: mode,
       ));
@@ -141,6 +150,19 @@ void main() {
       expect(log, isEmpty);
       await tester.tap(find.byKey(const Key('delete-account-billing')));
       expect(log, ['billing']);
+    });
+
+    testWidgets('an old sign-in offers a Sign out button', (tester) async {
+      final log = <String>[];
+      await pump(tester, status: 401, body: null, log: log);
+      await tester.enterText(
+          find.byKey(const Key('delete-account-confirm')), 'DELETE');
+      await tester.pump();
+      await tester.tap(submit());
+      await tester.pumpAndSettle();
+      expect(find.textContaining('sign back in'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('delete-account-sign-out')));
+      expect(log, ['sign out tapped']);
     });
 
     testWidgets('a network failure says nothing was deleted', (tester) async {

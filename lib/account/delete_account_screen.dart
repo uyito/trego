@@ -23,8 +23,15 @@ class DeleteAccountScreen extends StatefulWidget {
   /// Opens Plan & billing when a running plan blocks deletion.
   final void Function(BuildContext context)? onOpenBilling;
 
+  /// Signs out when the server wants a fresh sign-in first.
+  final void Function(BuildContext context)? onSignOut;
+
   const DeleteAccountScreen(
-      {super.key, this.api, this.onDeleted, this.onOpenBilling});
+      {super.key,
+      this.api,
+      this.onDeleted,
+      this.onOpenBilling,
+      this.onSignOut});
 
   static const confirmWord = 'DELETE';
 
@@ -60,6 +67,11 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       final onDeleted = widget.onDeleted ??
           (ctx) => ctx.read<AppStateProvider>().signOut();
       await onDeleted(context);
+      // The account is gone either way; if sign-out didn't replace this
+      // screen, go back to the first route rather than spin forever.
+      if (mounted) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
       return;
     }
     setState(() {
@@ -157,6 +169,21 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       style: typo.body.copyWith(color: tokens.danger),
                     ),
                   ),
+                  if (result.outcome == AccountDeletionOutcome.signInAgain) ...[
+                    const SizedBox(height: Space.sm),
+                    TregoButton(
+                      key: const Key('delete-account-sign-out'),
+                      label: 'Sign out',
+                      variant: TregoButtonVariant.secondary,
+                      size: TregoButtonSize.lg,
+                      fullWidth: true,
+                      onPressed: () {
+                        final signOut = widget.onSignOut ??
+                            (ctx) => ctx.read<AppStateProvider>().signOut();
+                        signOut(context);
+                      },
+                    ),
+                  ],
                   if (result.outcome == AccountDeletionOutcome.blocked) ...[
                     const SizedBox(height: Space.sm),
                     TregoButton(

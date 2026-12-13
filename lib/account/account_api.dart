@@ -1,5 +1,3 @@
-import 'package:dio/dio.dart';
-
 import '../shared/enhanced_api_client.dart';
 
 /// Sends one request and returns status + decoded body. Injectable so
@@ -50,7 +48,8 @@ class AccountApi {
     final RawApiResponse response;
     try {
       response = await _send('DELETE', '/auth/account');
-    } on DioException {
+    } catch (_) {
+      // Network failure (DioException) or anything unexpected.
       return const AccountDeletionResult(AccountDeletionOutcome.failed);
     }
     final body = response.body;
@@ -60,9 +59,11 @@ class AccountApi {
       return const AccountDeletionResult(AccountDeletionOutcome.deleted);
     }
     final error = envelope?['error'];
-    final message =
-        (error is Map<String, dynamic> ? error['message'] as String? : null) ??
-            envelope?['message'] as String?;
+    final errorMessage = error is Map ? error['message'] : null;
+    final topMessage = envelope?['message'];
+    final message = errorMessage is String
+        ? errorMessage
+        : (topMessage is String ? topMessage : null);
     if (status == 401 || status == 403) {
       return AccountDeletionResult(AccountDeletionOutcome.signInAgain, message);
     }
