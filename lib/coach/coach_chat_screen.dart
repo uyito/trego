@@ -114,29 +114,31 @@ class _CoachChatState extends State<CoachChat> {
 
   /// For the Send and Try again buttons (Enter never leaves the box).
   ///
-  /// On the web with the screen reader layer on, pressing a button moves the
-  /// browser's focus off the box while the app still counts the box as
-  /// focused, so the box looks ready but takes no keys, even when clicked.
-  /// Letting go of focus and taking it back on the next frame reconnects the
-  /// keyboard. On phones a button press leaves the box focused already.
-  void _keepTypingInBox() {
-    if (!kIsWeb) {
+  /// On phones the box keeps focus, so the next question can be typed
+  /// straight away.
+  ///
+  /// On the web, pressing a button moves the browser's focus to the button,
+  /// as on any web page. If the app still counted the box as focused, the box
+  /// would look ready but take no keys, even when clicked, because a click on
+  /// a box the app thinks is focused doesn't reconnect the keyboard (seen in
+  /// browser QA with the screen reader layer on; taking focus back in code
+  /// didn't reconnect it either). So the box lets go of focus, matching where
+  /// the browser's focus is, and a click on it focuses it properly.
+  void _focusAfterButton() {
+    if (kIsWeb) {
+      _focusNode.unfocus();
+    } else {
       _focusNode.requestFocus();
-      return;
     }
-    _focusNode.unfocus();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _focusNode.requestFocus();
-    });
   }
 
   void _sendFromButton() {
-    _keepTypingInBox();
+    _focusAfterButton();
     _send();
   }
 
   void _retryFromButton() {
-    _keepTypingInBox();
+    _focusAfterButton();
     _retryFailed();
   }
 
