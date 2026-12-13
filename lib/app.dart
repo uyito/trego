@@ -147,7 +147,8 @@ class _TregoAppState extends State<TregoApp> {
 
   Widget _buildHome(BuildContext context, AppStateProvider appState) {
     if (!appState.isAuthenticated) return _buildAuthScreen(context);
-    return _MainShell();
+    final uid = appState.user?['uid'] as String? ?? '';
+    return _MainShell(key: ValueKey(uid), uid: uid);
   }
 
   Widget _buildAuthScreen(BuildContext context) {
@@ -162,6 +163,12 @@ class _TregoAppState extends State<TregoApp> {
 }
 
 class _MainShell extends StatefulWidget {
+  const _MainShell({super.key, required this.uid});
+
+  /// The signed-in user. The shell is keyed by it, so another account
+  /// signing in builds a fresh shell for that user.
+  final String uid;
+
   @override
   State<_MainShell> createState() => _MainShellState();
 }
@@ -170,8 +177,20 @@ class _MainShellState extends State<_MainShell> {
   @override
   void initState() {
     super.initState();
-    const mockUserId = 'current_user_id';
-    RealtimeNotificationManager.instance.initialize(mockUserId);
+    // Listen for the signed-in user's achievements, social notifications and
+    // challenges.
+    if (widget.uid.isEmpty) return;
+    RealtimeNotificationManager.instance.initialize(widget.uid).catchError((Object e) {
+      debugPrint('Realtime notifications failed to start: $e');
+    });
+  }
+
+  @override
+  void dispose() {
+    // Signed out (or another account): stop listening to this user's data,
+    // unless a newer session already took over.
+    RealtimeNotificationManager.instance.releaseFor(widget.uid);
+    super.dispose();
   }
 
   @override

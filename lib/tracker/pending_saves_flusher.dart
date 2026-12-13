@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../achievements/achievement_service.dart';
 import 'run_model.dart';
 
 /// Abstraction so we can swap the save implementation in tests.
@@ -19,6 +20,7 @@ class FirestoreRunSaver implements RunSaver {
         .doc(run.userId)
         .collection('runs')
         .add(run.toMap());
+    AchievementService.checkSoon(run.userId);
   }
 }
 

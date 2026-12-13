@@ -25,6 +25,16 @@ class Achievement {
     this.currentValue,
   });
 
+  /// Progress as 0 to 1, from the "NN%" [progress] text (0 when unknown).
+  /// Use this for bars: [currentValue] isn't always "higher is closer"
+  /// (speed_demon holds the best 5K time in minutes).
+  double get progressFraction {
+    final p = progress;
+    if (p == null) return 0;
+    final n = double.tryParse(p.replaceAll('%', '').trim());
+    return n == null ? 0 : (n / 100).clamp(0.0, 1.0);
+  }
+
   factory Achievement.fromMap(Map<String, dynamic> map) {
     return Achievement(
       id: map['id'] ?? '',
@@ -32,14 +42,14 @@ class Achievement {
       description: map['description'] ?? '',
       icon: map['icon'] ?? '',
       category: map['category'] ?? '',
-      requirement: map['requirement'] ?? 0,
+      requirement: map['requirement'] is num ? (map['requirement'] as num).toInt() : 0,
       unit: map['unit'] ?? '',
-      earnedAt: map['earnedAt'] != null 
-          ? DateTime.parse(map['earnedAt']) 
-          : null,
-      isEarned: map['isEarned'] ?? false,
-      progress: map['progress'],
-      currentValue: map['currentValue'],
+      earnedAt: map['earnedAt'] is String
+          ? DateTime.tryParse(map['earnedAt'] as String)
+          : (map['earnedAt'] is DateTime ? map['earnedAt'] as DateTime : null),
+      isEarned: map['isEarned'] == true,
+      progress: map['progress'] is String ? map['progress'] as String : null,
+      currentValue: map['currentValue'] is num ? (map['currentValue'] as num).toInt() : null,
     );
   }
 

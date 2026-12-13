@@ -249,6 +249,7 @@ class _TrackerDashboardScreenState extends State<TrackerDashboardScreen>
           'timestamp': FieldValue.serverTimestamp(),
         },
       );
+      AchievementService.checkSoon(_userId);
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

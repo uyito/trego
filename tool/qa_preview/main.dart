@@ -9,7 +9,8 @@
 // Sign up or Forgot password there, and sign in only with a made-up
 // example.com address, which fails and shows the error path. Add
 // ?plan=premium for a Premium account (coach chat answers from a stand-in);
-// add &open=coach to open Ask your coach directly.
+// add &open=coach to open Ask your coach directly, or ?open=achievements for
+// Achievements with stand-in progress.
 //
 // Never ship this build: it is for QA only.
 import 'package:firebase_core/firebase_core.dart';
@@ -21,6 +22,9 @@ import 'package:trego/auth/login_screen.dart';
 import 'package:trego/auth/register_screen.dart';
 import 'package:trego/auth/welcome_screen.dart';
 import 'package:trego/billing/billing_api.dart';
+import 'package:trego/achievements/achievement_model.dart';
+import 'package:trego/achievements/achievement_service.dart';
+import 'package:trego/achievements/achievements_screen.dart';
 import 'package:trego/billing/billing_models.dart';
 import 'package:trego/billing/billing_provider.dart';
 import 'package:trego/coach/coach_api.dart';
@@ -65,6 +69,7 @@ Future<void> main() async {
   _startSignedOut = Uri.base.queryParameters['mode'] == 'signedout';
   _qaPremium = Uri.base.queryParameters['plan'] == 'premium';
   _openCoach = Uri.base.queryParameters['open'] == 'coach';
+  _openAchievements = Uri.base.queryParameters['open'] == 'achievements';
   // The coach answers from here, so a click-through never reaches the AI
   // provider. Type "fail" to see the error path.
   CoachApi.debugTransportOverride = (method, path, {data}) async {
@@ -98,6 +103,28 @@ bool _qaPremium = false;
 /// Ask coach button does. For You itself needs a real Firebase sign-in,
 /// which this preview doesn't have, so it can't be reached from there.
 bool _openCoach = false;
+
+/// ?open=achievements: opens Achievements with stand-in progress (a few
+/// earned, Speed Demon at a 30-minute best 5K, distance and streak part way).
+bool _openAchievements = false;
+
+class _QaAchievements extends AchievementService {
+  @override
+  Future<List<Achievement>> getUserAchievements(String userId) async {
+    final now = DateTime.now();
+    return [
+      for (final a in predefinedAchievements)
+        switch (a.id) {
+          'first_run' || 'first_workout' || '5k_runner' =>
+            a.copyWith(isEarned: true, earnedAt: now.subtract(const Duration(days: 2))),
+          'speed_demon' => a.copyWith(progress: '83%', currentValue: 30),
+          '10k_runner' => a.copyWith(progress: '72%', currentValue: 7),
+          '3_day_streak' => a.copyWith(progress: '66%', currentValue: 2),
+          _ => a.copyWith(progress: '0%', currentValue: 0),
+        },
+    ];
+  }
+}
 
 class _QaAppState extends ChangeNotifier implements AppStateProvider {
   bool _authed = !_startSignedOut;
@@ -269,6 +296,15 @@ class _QaAppStateWidget extends State<_QaApp> {
   void initState() {
     super.initState();
     _appearance.load();
+    if (_openAchievements && !_startSignedOut) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        PushService.navigatorKey.currentState?.push(
+          MaterialPageRoute(
+            builder: (_) => AchievementsScreen(service: _QaAchievements(), userId: 'qa-user'),
+          ),
+        );
+      });
+    }
     if (_openCoach && !_startSignedOut) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         PushService.navigatorKey.currentState?.push(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../achievements/achievement_service.dart';
 import 'package:trego/auth/auth_service.dart';
 import 'package:trego/workouts/workout_service.dart';
 import 'package:trego/workouts/workout_screen.dart'; // Added import for WorkoutScreen
@@ -224,7 +225,12 @@ class _WorkoutPlanScreenState extends State<WorkoutPlanScreen>
           .doc(_userId)
           .collection('workoutPlan')
           .doc(workoutId)
-          .update({'completed': completed});
+          .update({
+        'completed': completed,
+        // Achievements count workout streaks by the day of completion.
+        'completedAt': completed ? FieldValue.serverTimestamp() : null,
+      });
+      if (completed) AchievementService.checkSoon(_userId);
 
       // Update local state
       setState(() {

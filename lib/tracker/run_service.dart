@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../achievements/achievement_service.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:geolocator/geolocator.dart';
 import 'package:health/health.dart';
@@ -346,6 +347,7 @@ class RunService {
           .doc(userId)
           .collection('runs')
           .add(run.toMap());
+      if (!run.isSyncedFromWatch) AchievementService.checkSoon(userId);
     } catch (e) {
       print('Error saving run: $e');
     }

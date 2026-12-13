@@ -13,7 +13,11 @@ class AchievementsScreen extends StatefulWidget {
   /// True inside a tab of another screen that already shows the header.
   final bool embedded;
 
-  const AchievementsScreen({super.key, this.service, this.embedded = false});
+  /// The user whose achievements to show; defaults to the signed-in user.
+  /// Set by tests and the QA preview, which have no Firebase sign-in.
+  final String? userId;
+
+  const AchievementsScreen({super.key, this.service, this.embedded = false, this.userId});
 
   @override
   State<AchievementsScreen> createState() => _AchievementsScreenState();
@@ -42,7 +46,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
   void initState() {
     super.initState();
     try {
-      _userId = _authService.currentUser?.uid;
+      _userId = widget.userId ?? _authService.currentUser?.uid;
     } catch (_) {
       // Auth unavailable (e.g. Firebase not configured in this context);
       // treat as signed-out.
@@ -452,7 +456,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                   Container(
                     margin: const EdgeInsets.only(top: Space.sm),
                     child: LinearProgressIndicator(
-                      value: (achievement.currentValue! / achievement.requirement).clamp(0.0, 1.0),
+                      value: achievement.progressFraction,
                       backgroundColor: tokens.border,
                       valueColor: AlwaysStoppedAnimation<Color>(tokens.brand),
                       minHeight: 4,
@@ -580,7 +584,11 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                           borderRadius: BorderRadius.circular(Radii.screenWrapper),
                         ),
                         child: Text(
-                          '${achievement.currentValue ?? 0} / ${achievement.requirement} ${achievement.unit}',
+                          achievement.id == 'speed_demon'
+                              ? ((achievement.currentValue ?? 0) > 0
+                                  ? 'Best 5K: ${achievement.currentValue} min (goal under ${achievement.requirement})'
+                                  : 'No 5K yet (goal under ${achievement.requirement} min)')
+                              : '${achievement.currentValue ?? 0} / ${achievement.requirement} ${achievement.unit}',
                           style: context.typo.body.copyWith(
                             color: tokens.brandText,
                             fontWeight: FontWeight.w600,
@@ -590,7 +598,7 @@ class _AchievementsScreenState extends State<AchievementsScreen>
                       const SizedBox(height: Space.lg),
                       if (achievement.progress != null)
                         LinearProgressIndicator(
-                          value: (achievement.currentValue ?? 0) / achievement.requirement,
+                          value: achievement.progressFraction,
                           backgroundColor: tokens.border,
                           valueColor: AlwaysStoppedAnimation<Color>(tokens.brand),
                           minHeight: 8,
