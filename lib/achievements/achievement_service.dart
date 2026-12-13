@@ -81,7 +81,10 @@ class AchievementService {
 
     final runsSnap = includeRuns ? read('runs', () => user.collection('runs').get()) : null;
     final workoutsSnap = read('workouts',
-        () => user.collection('workoutPlan').where('completed', isEqualTo: true).get());
+        // A completion still waiting to sync has a pending server timestamp;
+        // use the local estimate so it counts toward today's streak.
+        () => user.collection('workoutPlan').where('completed', isEqualTo: true).get(
+            const GetOptions(serverTimestampBehavior: ServerTimestampBehavior.estimate)));
     final logsSnap = read(
         'logs',
         () => user
@@ -168,7 +171,12 @@ class AchievementService {
       final m = measure(a, stats);
       if (!m.met) continue;
       final toAward = a.copyWith(currentValue: m.currentValue);
-      if (await awardAchievement(userId, toAward)) awarded.add(toAward);
+      try {
+        if (await awardAchievement(userId, toAward)) awarded.add(toAward);
+      } catch (e) {
+        // Offline or a failed write: the next check awards it.
+        debugPrint('Awarding ${a.id} failed: $e');
+      }
     }
     return awarded;
   }

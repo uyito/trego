@@ -230,6 +230,7 @@ class _WorkoutPlanScreenState extends State<WorkoutPlanScreen>
         // Achievements count workout streaks by the day of completion.
         'completedAt': completed ? FieldValue.serverTimestamp() : null,
       });
+      if (completed) AchievementService.checkSoon(_userId);
 
       // Update local state
       setState(() {
@@ -247,7 +248,6 @@ class _WorkoutPlanScreenState extends State<WorkoutPlanScreen>
       
       if (completed) {
         _showConfetti();
-        AchievementService.checkSoon(_userId);
       }
     } catch (e) {
       print('Error updating workout completion: $e');

@@ -138,12 +138,12 @@ class RealtimeNotificationManager {
     for (final change in snapshot.docChanges) {
       if (change.type == DocumentChangeType.added) {
         final data = change.doc.data() as Map<String, dynamic>;
-        _processNewAchievement(data, change.doc.id);
+        _processNewAchievement(data, change.doc.id, change.doc.reference);
       }
     }
   }
 
-  Future<void> _processNewAchievement(Map<String, dynamic> data, String achievementId) async {
+  Future<void> _processNewAchievement(Map<String, dynamic> data, String achievementId, DocumentReference ref) async {
     final title = data['title'] as String? ?? 'Achievement Unlocked!';
     final description = data['description'] as String? ?? 'You\'ve reached a new milestone!';
     final badgeIcon = data['badgeIcon'] as String? ?? '🏆';
@@ -170,7 +170,7 @@ class RealtimeNotificationManager {
     );
 
     // Mark as processed
-    await _markAchievementAsProcessed(achievementId);
+    await _markDoc(ref, {'isNew': false});
 
     if (kDebugMode) {
       debugPrint('🏆 New achievement processed: $title');
@@ -181,12 +181,12 @@ class RealtimeNotificationManager {
     for (final change in snapshot.docChanges) {
       if (change.type == DocumentChangeType.added) {
         final data = change.doc.data() as Map<String, dynamic>;
-        _processSocialNotification(data, change.doc.id);
+        _processSocialNotification(data, change.doc.id, change.doc.reference);
       }
     }
   }
 
-  Future<void> _processSocialNotification(Map<String, dynamic> data, String notificationId) async {
+  Future<void> _processSocialNotification(Map<String, dynamic> data, String notificationId, DocumentReference ref) async {
     final type = data['type'] as String? ?? 'activity';
     final friendName = data['friendName'] as String? ?? 'A friend';
     final activity = data['activity'] as String? ?? 'completed an activity';
@@ -219,7 +219,7 @@ class RealtimeNotificationManager {
     );
 
     // Mark as read
-    await _markSocialNotificationAsRead(notificationId);
+    await _markDoc(ref, {'read': true});
   }
 
   void _handleWorkoutReminders(QuerySnapshot snapshot) {
@@ -252,12 +252,12 @@ class RealtimeNotificationManager {
     for (final change in snapshot.docChanges) {
       if (change.type == DocumentChangeType.added) {
         final data = change.doc.data() as Map<String, dynamic>;
-        _processAIRecommendation(data, change.doc.id);
+        _processAIRecommendation(data, change.doc.id, change.doc.reference);
       }
     }
   }
 
-  Future<void> _processAIRecommendation(Map<String, dynamic> data, String recommendationId) async {
+  Future<void> _processAIRecommendation(Map<String, dynamic> data, String recommendationId, DocumentReference ref) async {
     final title = data['title'] as String? ?? 'AI Recommendation';
     final recommendation = data['content'] as String? ?? 'Check out your new recommendation!';
     final category = data['category'] as String?;
@@ -292,7 +292,7 @@ class RealtimeNotificationManager {
     ));
 
     // Mark as delivered
-    await _markRecommendationAsDelivered(recommendationId);
+    await _markDoc(ref, {'delivered': true});
   }
 
   void _handleChallengeUpdates(QuerySnapshot snapshot) {
@@ -352,56 +352,18 @@ class RealtimeNotificationManager {
   }
 
   // Helper methods to mark notifications as processed
-  Future<void> _markAchievementAsProcessed(String achievementId) async {
-    if (_userId == null) return;
-    
+  /// Marks an alerted document as seen. Uses the document's own reference,
+  /// so it still lands on the right user if the account changed meanwhile.
+  Future<void> _markDoc(DocumentReference ref, Map<String, Object> fields) async {
     try {
-      await _firestore
-          .collection('users')
-          .doc(_userId)
-          .collection('achievements')
-          .doc(achievementId)
-          .update({'isNew': false});
+      await ref.update(fields);
     } catch (e) {
       if (kDebugMode) {
-        debugPrint('Error marking achievement as processed: $e');
+        debugPrint('Error marking ${ref.path}: $e');
       }
     }
   }
 
-  Future<void> _markSocialNotificationAsRead(String notificationId) async {
-    if (_userId == null) return;
-    
-    try {
-      await _firestore
-          .collection('users')
-          .doc(_userId)
-          .collection('social_notifications')
-          .doc(notificationId)
-          .update({'read': true});
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('Error marking social notification as read: $e');
-      }
-    }
-  }
-
-  Future<void> _markRecommendationAsDelivered(String recommendationId) async {
-    if (_userId == null) return;
-    
-    try {
-      await _firestore
-          .collection('users')
-          .doc(_userId)
-          .collection('ai_recommendations')
-          .doc(recommendationId)
-          .update({'delivered': true});
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint('Error marking recommendation as delivered: $e');
-      }
-    }
-  }
 
   // Manual trigger methods for testing
   /// Sample achievement alert for the notification settings test buttons.

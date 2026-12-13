@@ -43,7 +43,7 @@ void main() {
       expect(marathon.progress, '48%');
     });
 
-    test('speed_demon: a 5K at or under 25 minutes unlocks (lower is better)', () {
+    test('speed_demon: a 5K under 25 minutes unlocks (lower is better)', () {
       // 5 km in 24:30.
       final fast = measure(_a('speed_demon'), _stats(runs: const [RunStat(5.0, 1470)]));
       expect(fast.met, isTrue);
